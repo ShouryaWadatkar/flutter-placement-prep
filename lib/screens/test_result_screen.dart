@@ -2,20 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../core/quiz_scaffold.dart';
+import '../models/questions.dart';
+import '../models/user_data.dart';
 import 'test_setup_screen.dart';
 
 class TestResultScreen extends StatelessWidget {
-  final int total;
-  final int correct;
-  final int timeTaken;
+  final QuizAttempt attempt;
+  final List<AptitudeQuestion> questions;
+  final Map<int, int> answers;
 
-  const TestResultScreen({super.key, required this.total, required this.correct, required this.timeTaken});
+  const TestResultScreen({super.key, required this.attempt, required this.questions, required this.answers});
+
+  (String, String) get _feedback {
+    final p = attempt.percent;
+    if (p >= 80) return ('Excellent work!', 'Your fundamentals are strong. Try a harder difficulty next.');
+    if (p >= 50) return ('Good effort!', 'Review the questions you missed and retake the test to lock in the concepts.');
+    return ('Keep practicing', 'Open Review Answers to read the explanations, then retry on Easy.');
+  }
 
   @override
   Widget build(BuildContext context) {
-    final wrong = total - correct - 1;
-    final unanswered = 1;
-    final accuracy = (correct / total * 100).round();
+    final total = attempt.total;
+    final correct = attempt.correct;
+    final unanswered = total - attempt.answered;
+    final wrong = attempt.answered - correct;
+    final accuracy = attempt.percent;
+    final timeTaken = attempt.seconds;
+    final category = attempt.title == 'Mixed Aptitude Test' ? null : attempt.title;
+    final (feedbackTitle, feedbackText) = _feedback;
     final m = (timeTaken ~/ 60).toString().padLeft(2, '0');
     final s = (timeTaken % 60).toString().padLeft(2, '0');
     final timeStr = '$m:$s';
@@ -49,8 +64,8 @@ class TestResultScreen extends StatelessWidget {
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      PillChip(label: 'QUANTITATIVE APTITUDE'),
-                      Text('Standard Test', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                      PillChip(label: attempt.title.toUpperCase()),
+                      Text(attempt.detail, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
                     ]),
                     const SizedBox(height: 12),
                     Text('Test Completed!', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
@@ -61,9 +76,9 @@ class TestResultScreen extends StatelessWidget {
                       Text('$accuracy% Accuracy', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.primary)),
                     ]),
                     const SizedBox(height: 6),
-                    Text('You successfully answered $correct questions correctly.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                    Text('You answered $correct of $total questions correctly.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
                     const SizedBox(height: 12),
-                    AppProgressBar(value: correct / total),
+                    AppProgressBar(value: total == 0 ? 0 : correct / total),
                   ]),
                 ),
                 const SizedBox(height: 16),
@@ -72,7 +87,7 @@ class TestResultScreen extends StatelessWidget {
                 Row(children: [
                   _StatBox(label: 'Correct', value: '$correct', color: AppColors.success),
                   const SizedBox(width: 10),
-                  _StatBox(label: 'Wrong', value: '${wrong.clamp(0, 99)}', color: AppColors.error),
+                  _StatBox(label: 'Wrong', value: '$wrong', color: AppColors.error),
                   const SizedBox(width: 10),
                   _StatBox(label: 'Unanswered', value: '$unanswered', color: AppColors.textSecondary),
                 ]),
@@ -106,21 +121,21 @@ class TestResultScreen extends StatelessWidget {
                     const Icon(Icons.emoji_events_outlined, color: AppColors.primary, size: 20),
                     const SizedBox(width: 10),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Good job!', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      Text(feedbackTitle, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
                       const SizedBox(height: 4),
-                      Text('Your fundamentals are strong. Keep practicing to improve your speed and accuracy.',
+                      Text(feedbackText,
                           style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary, height: 1.5)),
                     ])),
                   ]),
                 ),
                 const SizedBox(height: 24),
 
-                PrimaryButton(label: 'Review Answers →', onTap: () {}),
+                PrimaryButton(label: 'Review Answers →', onTap: () => _showReview(context)),
                 const SizedBox(height: 12),
                 OutlineButton2(
                   label: 'Try Again',
                   icon: Icons.refresh_rounded,
-                  onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const TestSetupScreen())),
+                  onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => TestSetupScreen(category: category))),
                 ),
                 const SizedBox(height: 12),
                 GestureDetector(
@@ -132,6 +147,53 @@ class TestResultScreen extends StatelessWidget {
             ),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+extension on TestResultScreen {
+  void _showReview(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.85,
+        maxChildSize: 0.95,
+        builder: (_, controller) => ListView.separated(
+          controller: controller,
+          padding: const EdgeInsets.all(20),
+          itemCount: questions.length + 1,
+          separatorBuilder: (_, _) => const SizedBox(height: 16),
+          itemBuilder: (_, i) {
+            if (i == 0) {
+              return Text('Review Answers', style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary));
+            }
+            final q = questions[i - 1];
+            final picked = answers[i - 1];
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Q$i. ${q.text}', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.4)),
+              const SizedBox(height: 8),
+              for (var o = 0; o < q.options.length; o++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: McqOption(
+                    letter: String.fromCharCode(65 + o),
+                    text: q.options[o],
+                    state: o == q.correct ? OptionState.correct : (o == picked ? OptionState.wrong : OptionState.normal),
+                    onTap: () {},
+                  ),
+                ),
+              if (picked == null)
+                Text('Not answered', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted)),
+              const SizedBox(height: 4),
+              ExplanationCard(correct: picked == q.correct, text: q.explanation),
+            ]);
+          },
+        ),
       ),
     );
   }

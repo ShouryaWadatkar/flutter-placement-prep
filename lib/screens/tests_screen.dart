@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../data/question_bank.dart';
+import '../state/app_state.dart';
+import '../models/user_data.dart';
+import 'package:provider/provider.dart';
 import 'test_setup_screen.dart';
-import 'reports_screen.dart';
+import 'progress_history_screen.dart';
 
 class TestsScreen extends StatefulWidget {
   const TestsScreen({super.key});
@@ -15,12 +19,21 @@ class _TestsScreenState extends State<TestsScreen> {
   String _tab = 'All';
   final _tabs = ['All', 'Aptitude', 'Reasoning', 'Verbal', 'Technical'];
 
+  // (icon, category, description, tab)
   final _categories = [
-    (Icons.bar_chart_rounded, 'Quantitative Aptitude', 'Numbers, percentages, ratios and more', '35 Tests • 700+ Qs'),
-    (Icons.psychology_rounded, 'Logical Reasoning', 'Puzzles, syllogisms, blood relations & series', '28 Tests • 560+ Qs'),
-    (Icons.menu_book_rounded, 'Verbal Ability', 'Reading comprehension, grammar & vocabulary', '24 Tests • 480+ Qs'),
-    (Icons.computer_rounded, 'Technical', 'Data structures, DBMS, OS & core concepts', '40 Tests • 800+ Qs'),
+    (Icons.bar_chart_rounded, 'Quantitative Aptitude', 'Numbers, percentages, ratios and more', 'Aptitude'),
+    (Icons.psychology_rounded, 'Logical Reasoning', 'Puzzles, syllogisms, blood relations & series', 'Reasoning'),
+    (Icons.menu_book_rounded, 'Verbal Ability', 'Grammar, vocabulary and sentence skills', 'Verbal'),
+    (Icons.computer_rounded, 'Technical', 'Data structures, DBMS, OS & core concepts', 'Technical'),
   ];
+
+  late final Future<Map<String, int>> _counts = QuestionBank.instance.allAptitude().then((qs) {
+    final m = <String, int>{};
+    for (final q in qs) {
+      m[q.category] = (m[q.category] ?? 0) + 1;
+    }
+    return m;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +48,7 @@ class _TestsScreenState extends State<TestsScreen> {
                 const SizedBox(height: 20),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () => Navigator.maybePop(context),
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
@@ -43,7 +56,7 @@ class _TestsScreenState extends State<TestsScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsScreen())),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProgressHistoryScreen(kind: AttemptKind.test))),
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
@@ -106,15 +119,15 @@ class _TestsScreenState extends State<TestsScreen> {
                       child: Row(children: [
                         const Icon(Icons.star_rounded, color: AppColors.primary, size: 14),
                         const SizedBox(width: 4),
-                        Text('Recommended for Vishal', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                        Text('Recommended for ${context.watch<AppState>().profile?.firstName ?? 'you'}', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
                       ]),
                     ),
                     Text('Free Access', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
                   ]),
                   const SizedBox(height: 12),
-                  Text('Placement Aptitude Test', style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  Text('Mixed Aptitude Test', style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                   const SizedBox(height: 4),
-                  Text('Standard placement assessment covering core numerical reasoning and speed math.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary, height: 1.5)),
+                  Text('A mix of aptitude, reasoning, verbal and technical questions, like a real placement round.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary, height: 1.5)),
                   const SizedBox(height: 12),
                   Wrap(spacing: 8, children: [
                     _InfoTag(icon: Icons.quiz_outlined, label: '20 Questions'),
@@ -124,9 +137,9 @@ class _TestsScreenState extends State<TestsScreen> {
                   const SizedBox(height: 14),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Row(children: [
-                      const Icon(Icons.group_outlined, size: 16, color: AppColors.textMuted),
+                      const Icon(Icons.history_rounded, size: 16, color: AppColors.textMuted),
                       const SizedBox(width: 5),
-                      Text('12.4k taken', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                      Text('${context.watch<AppState>().attemptsOf(AttemptKind.test).length} taken by you', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
                     ]),
                     ElevatedButton(
                       onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TestSetupScreen())),
@@ -146,13 +159,17 @@ class _TestsScreenState extends State<TestsScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SectionHeader(title: 'Explore by Category', actionLabel: 'View All', onAction: () {}),
+                SectionHeader(title: 'Explore by Category', actionLabel: _tab == 'All' ? null : 'View All', onAction: () => setState(() => _tab = 'All')),
                 const SizedBox(height: 14),
-                ..._categories.map((c) => Padding(
+                ..._categories.where((c) => _tab == 'All' || c.$4 == _tab).map((c) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: CategoryCard(
-                    icon: c.$1, title: c.$2, subtitle: c.$3, badge: c.$4,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TestSetupScreen())),
+                  child: FutureBuilder<Map<String, int>>(
+                    future: _counts,
+                    builder: (context, snap) => CategoryCard(
+                    icon: c.$1, title: c.$2, subtitle: c.$3,
+                    badge: snap.hasData ? '${snap.data![c.$2] ?? 0} Qs' : null,
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TestSetupScreen(category: c.$2))),
+                  ),
                   ),
                 )),
                 const SizedBox(height: 8),

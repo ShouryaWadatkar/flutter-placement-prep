@@ -2,11 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../core/validators.dart';
+import '../state/app_state.dart';
+import 'package:provider/provider.dart';
 import 'login_screen.dart';
 import 'profile_setup_screen.dart';
 
-class SignUpScreen extends StatelessWidget {
+class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
+
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  String? _nameError, _emailError, _passwordError, _confirmError;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _email, _password, _confirm]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    setState(() {
+      _nameError = Validators.name(_name.text);
+      _emailError = Validators.email(_email.text);
+      _passwordError = Validators.password(_password.text);
+      _confirmError = Validators.confirm(_confirm.text, _password.text);
+    });
+    if ([_nameError, _emailError, _passwordError, _confirmError].any((e) => e != null)) return;
+    setState(() => _busy = true);
+    await context.read<AppState>().signUp(name: _name.text, email: _email.text);
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const ProfileSetupScreen()), (_) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +56,7 @@ class SignUpScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Row(children: [
               GestureDetector(
-                onTap: () => Navigator.pop(context),
+                onTap: () => Navigator.maybePop(context),
                 child: Container(
                   width: 36, height: 36,
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
@@ -34,23 +71,23 @@ class SignUpScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text('Start preparing for your placement journey.', style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
             const SizedBox(height: 28),
-            const AppTextField(label: 'Full Name', hint: 'Alex Johnson'),
+            AppTextField(label: 'Full Name', hint: 'Alex Johnson', controller: _name, errorText: _nameError),
             const SizedBox(height: 16),
-            const AppTextField(label: 'Email Address', hint: 'alex@university.edu', keyboardType: TextInputType.emailAddress),
+            AppTextField(label: 'Email Address', hint: 'alex@university.edu', keyboardType: TextInputType.emailAddress,
+                controller: _email, errorText: _emailError),
             const SizedBox(height: 16),
-            const AppTextField(label: 'Password', hint: 'Create password (min. 8 characters)', obscure: true),
+            AppTextField(label: 'Password', hint: 'Create password (min. 8 characters)', obscure: true,
+                controller: _password, errorText: _passwordError),
             const SizedBox(height: 16),
-            const AppTextField(label: 'Confirm Password', hint: 'Re-enter password', obscure: true),
+            AppTextField(label: 'Confirm Password', hint: 'Re-enter password', obscure: true,
+                controller: _confirm, errorText: _confirmError),
             const SizedBox(height: 24),
-            PrimaryButton(
-              label: 'Create Account',
-              onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ProfileSetupScreen())),
-            ),
+            PrimaryButton(label: 'Create Account', loading: _busy, onTap: _create),
             const SizedBox(height: 32),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Text("Already have an account? ", style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
               GestureDetector(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
+                onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
                 child: Text('Log In', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
             ]),

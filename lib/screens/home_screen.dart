@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
-import 'tests_screen.dart';
+import 'package:provider/provider.dart';
+import '../models/questions.dart';
+import '../models/user_data.dart';
+import '../state/app_state.dart';
 import 'test_setup_screen.dart';
 import 'coding_practice_setup_screen.dart';
 import 'performance_analytics_screen.dart';
@@ -11,8 +14,22 @@ import 'resume_home_screen.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  static const dailyGoal = 20;
+
+  static String _greeting(DateTime now) {
+    if (now.hour < 12) return 'Good Morning';
+    if (now.hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final name = state.profile?.firstName ?? 'there';
+    final readiness = state.readinessPercent;
+    final streak = state.streakDays();
+    final today = state.questionsToday();
+    final last = state.attempts.isEmpty ? null : state.attempts.first;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -27,20 +44,18 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text('Placement Prep', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               ]),
-              Stack(children: [
-                Container(
-                  width: 36, height: 36,
-                  decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
-                  child: const Icon(Icons.notifications_none_rounded, size: 20, color: AppColors.textSecondary),
-                ),
-                Positioned(right: 6, top: 6, child: Container(
-                  width: 8, height: 8,
-                  decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle, border: Border.all(color: AppColors.surface, width: 1.5)),
-                )),
-              ]),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+                child: Row(children: [
+                  const Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.primary),
+                  const SizedBox(width: 4),
+                  Text('$streak', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                ]),
+              ),
             ]),
             const SizedBox(height: 20),
-            Text('Good Morning, Vishal!', style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            Text('${_greeting(DateTime.now())}, $name!', style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             const SizedBox(height: 4),
             Text('Ready to prepare for your placement?', style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
             const SizedBox(height: 20),
@@ -66,14 +81,16 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text('Placement Readiness', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                     ]),
-                    Text('72%', style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    Text(state.attempts.isEmpty ? '—' : '$readiness%', style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                   ]),
                   const SizedBox(height: 12),
-                  const AppProgressBar(value: 0.72),
+                  AppProgressBar(value: readiness / 100),
                   const SizedBox(height: 8),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text("You're making good progress.", style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
-                    Text('Top 15% Rank', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                    Expanded(child: Text(
+                      state.attempts.isEmpty ? 'Take a test to see your readiness.' : 'Average of your last ${state.attempts.take(10).length} quizzes',
+                      style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary))),
+                    Text('View analytics →', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
                   ]),
                 ]),
               ),
@@ -81,7 +98,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Quick Practice
-            SectionHeader(title: 'Quick Practice', actionLabel: 'View All', onAction: () {}),
+            const SectionHeader(title: 'Quick Practice'),
             const SizedBox(height: 14),
             Row(children: [
               _QuickPracticeCard(
@@ -111,7 +128,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Continue Practicing
-            Text('Continue Practicing', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            Text(last == null ? 'Get Started' : 'Continue Practicing', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(16),
@@ -122,28 +139,28 @@ class HomeScreen extends StatelessWidget {
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  PillChip(label: 'MODULE 3'),
+                  PillChip(label: last == null ? 'FIRST TEST' : 'LAST: ${relativeDay(last.date).toUpperCase()}'),
                   ElevatedButton(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TestsScreen())),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => _continueTarget(last))),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary, foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       minimumSize: Size.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: Text('Continue', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+                    child: Text(last == null ? 'Start' : 'Practice again', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
                   ),
                 ]),
                 const SizedBox(height: 8),
-                Text('Quantitative Aptitude', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                Text(last?.title ?? 'Quantitative Aptitude', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                 const SizedBox(height: 2),
-                Text('Topic: Percentages & Ratios', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                Text(last == null ? 'Percentages, ratios, time & work and more' : (last.detail.isEmpty ? 'Practice' : last.detail), style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text('Progress', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
-                  Text('6 / 10 questions', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                  Text(last == null ? '10 questions' : 'Last score', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                  Text(last == null ? '' : '${last.correct} / ${last.total} correct', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                 ]),
                 const SizedBox(height: 6),
-                const AppProgressBar(value: 0.6),
+                AppProgressBar(value: last == null ? 0 : last.percent / 100),
               ]),
             ),
             const SizedBox(height: 14),
@@ -166,12 +183,12 @@ class HomeScreen extends StatelessWidget {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text("Today's Goal", style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                   const SizedBox(height: 2),
-                  Text('Complete 20 practice questions', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                  Text('Answer $dailyGoal practice questions', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
                 ])),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(20)),
-                  child: Text('12 / 20', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  child: Text('${today.clamp(0, dailyGoal)} / $dailyGoal', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
                 ),
               ]),
             ),
@@ -226,6 +243,12 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _continueTarget(QuizAttempt? last) {
+  if (last == null) return const TestSetupScreen(category: 'Quantitative Aptitude');
+  if (last.kind == AttemptKind.coding) return CodingPracticeSetupScreen(initialMode: CodingMode.fromLabel(last.title).label);
+  return TestSetupScreen(category: last.title == 'Mixed Aptitude Test' ? null : last.title);
 }
 
 class _QuickPracticeCard extends StatelessWidget {

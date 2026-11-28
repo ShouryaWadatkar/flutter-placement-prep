@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'core/theme.dart';
+import 'screens/login_screen.dart';
+import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
+import 'state/app_state.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final state = await AppState.load();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
   ));
-  runApp(const PlacementPrepApp());
+  runApp(ChangeNotifierProvider.value(value: state, child: const PlacementPrepApp()));
 }
 
 class PlacementPrepApp extends StatelessWidget {
@@ -50,11 +55,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       if (mounted) {
         Navigator.pushReplacement(context, PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, _, _) => const OnboardingScreen(),
+        pageBuilder: (_, _, _) => _startScreen(context.read<AppState>()),
         transitionsBuilder: (_, anim, _, child) => FadeTransition(opacity: anim, child: child),
       ));
       }
     });
+  }
+
+  static Widget _startScreen(AppState state) {
+    if (state.isLoggedIn) return const MainShell();
+    if (state.onboardingSeen) return const LoginScreen();
+    return const OnboardingScreen();
   }
 
   @override
