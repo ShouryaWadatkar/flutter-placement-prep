@@ -92,6 +92,8 @@ class AppTextField extends StatefulWidget {
   final TextEditingController? controller;
   final TextInputType keyboardType;
   final Widget? suffix;
+  final String? errorText;
+  final bool enabled;
 
   const AppTextField({
     super.key,
@@ -101,6 +103,8 @@ class AppTextField extends StatefulWidget {
     this.controller,
     this.keyboardType = TextInputType.text,
     this.suffix,
+    this.errorText,
+    this.enabled = true,
   });
 
   @override
@@ -120,9 +124,11 @@ class _AppTextFieldState extends State<AppTextField> {
         controller: widget.controller,
         obscureText: isPassword ? _hidden : false,
         keyboardType: widget.keyboardType,
+        enabled: widget.enabled,
         style: GoogleFonts.inter(fontSize: 15, color: AppColors.textPrimary),
         decoration: InputDecoration(
           hintText: widget.hint,
+          errorText: widget.errorText,
           suffixIcon: isPassword
               ? IconButton(
                   icon: Icon(_hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -538,6 +544,34 @@ class _WaveformWidgetState extends State<WaveformWidget> with TickerProviderStat
           ),
         );
       }),
+    );
+  }
+}
+
+// ─── Empty State ─────────────────────────────────────────────────────────────
+class EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+  const EmptyState({super.key, required this.icon, required this.title, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+      child: Column(children: [
+        Container(
+          width: 52, height: 52,
+          decoration: const BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
+          child: Icon(icon, color: AppColors.primary, size: 26),
+        ),
+        const SizedBox(height: 12),
+        Text(title, style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        const SizedBox(height: 4),
+        Text(message, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),
+      ]),
     );
   }
 }

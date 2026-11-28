@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
-import 'coding_progress_screen.dart';
+import 'progress_history_screen.dart';
+import '../models/user_data.dart';
 import 'coding_practice_setup_screen.dart';
 
 class CodingHomeScreen extends StatelessWidget {
@@ -19,7 +20,7 @@ class CodingHomeScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Row(children: [
               GestureDetector(
-                onTap: () => Navigator.pop(context),
+                onTap: () => Navigator.maybePop(context),
                 child: Container(width: 36, height: 36,
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
                   child: const Icon(Icons.arrow_back_rounded, size: 18, color: AppColors.textPrimary)),
@@ -89,7 +90,7 @@ class CodingHomeScreen extends StatelessWidget {
             CategoryCard(
               icon: Icons.history_rounded, title: 'Progress & History',
               subtitle: 'View past quiz scores & practice records',
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CodingProgressScreen())),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProgressHistoryScreen(kind: AttemptKind.coding))),
             ),
             const SizedBox(height: 24),
           ]),

@@ -1,20 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../models/user_data.dart';
+import '../state/app_state.dart';
+import 'coding_practice_setup_screen.dart';
 import 'test_setup_screen.dart';
+
+/// Topics are flagged when accuracy is below this.
+const _target = 0.7;
 
 class SkillGapScreen extends StatelessWidget {
   const SkillGapScreen({super.key});
 
+  static Widget practiceFor(TopicStat t) => t.isCoding
+      ? CodingPracticeSetupScreen(initialMode: t.topic)
+      : TestSetupScreen(category: t.category.isEmpty ? null : t.category);
+
+  static (String, Color, Color) _level(double acc) {
+    if (acc < 0.5) return ('Priority', AppColors.error, AppColors.errorLight);
+    if (acc < _target) return ('Needs Practice', AppColors.warning, AppColors.warningLight);
+    return ('Strong', AppColors.success, AppColors.successLight);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final topics = [
-      (Icons.bar_chart_rounded, 'Probability', '61% Accuracy', 'Needs Practice', AppColors.warning, AppColors.warningLight),
-      (Icons.access_time_rounded, 'Time & Work', '64% Accuracy', 'Needs Practice', AppColors.warning, AppColors.warningLight),
-      (Icons.extension_rounded, 'Logical Puzzles', '58% Accuracy', 'Priority', AppColors.error, AppColors.errorLight),
-      (Icons.data_array_rounded, 'Arrays & Strings', '67% Accuracy', 'Improve', AppColors.primary, AppColors.primaryLight),
-    ];
+    final stats = context.watch<AppState>().topicStats();
+    final weak = stats.where((t) => t.accuracy < _target).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -29,87 +43,112 @@ class SkillGapScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text('Skill Gap', style: GoogleFonts.inter(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             const SizedBox(height: 4),
-            Text('Focus on the areas that need more practice.', style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
+            Text('Your accuracy per topic, weakest first. Under ${(_target * 100).round()}% needs practice.',
+                style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
             const SizedBox(height: 20),
 
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Your Skill Gap', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                  const SizedBox(height: 4),
-                  Text('Improving these topics can increase your placement readiness.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),
-                ])),
-                const SizedBox(width: 12),
-                PillChip(label: '4 areas need attention', bg: AppColors.warningLight, fg: AppColors.warning),
-              ]),
-            ),
-            const SizedBox(height: 20),
-
-            Text('TOPICS NEEDING IMPROVEMENT', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.1)),
-            const SizedBox(height: 12),
-            ...topics.map((t) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+            if (stats.isEmpty)
+              const EmptyState(
+                icon: Icons.insights_rounded,
+                title: 'No data yet',
+                message: 'Finish a test or coding quiz and your topic accuracy will show up here.',
+              )
+            else ...[
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                 child: Row(children: [
-                  Container(width: 42, height: 42, decoration: BoxDecoration(color: t.$6, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(t.$1, color: t.$5, size: 20)),
-                  const SizedBox(width: 14),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t.$2, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      Text(t.$3, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
-                      const SizedBox(width: 8),
-                      PillChip(label: t.$4, bg: t.$6, fg: t.$5),
-                    ]),
-                  ])),
-                  const SizedBox(width: 10),
-                  ElevatedButton(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TestSetupScreen())),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary, foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      minimumSize: Size.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: Text('Practice', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+                  Expanded(child: Text(
+                    weak.isEmpty ? 'Every topic you have tried is at target. Try a harder difficulty.' : 'Improving these topics raises your placement readiness.',
+                    style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary, height: 1.4))),
+                  const SizedBox(width: 12),
+                  PillChip(
+                    label: weak.isEmpty ? 'All on track' : '${weak.length} need attention',
+                    bg: weak.isEmpty ? AppColors.successLight : AppColors.warningLight,
+                    fg: weak.isEmpty ? AppColors.success : AppColors.warning,
                   ),
                 ]),
               ),
-            )),
-            const SizedBox(height: 20),
-
-            // Recommended next step
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight, borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primary.withAlpha(60)),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Row(children: [
-                    const Icon(Icons.lightbulb_rounded, color: AppColors.primary, size: 16),
-                    const SizedBox(width: 6),
-                    Text('RECOMMENDED NEXT STEP', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary, letterSpacing: 0.08)),
-                  ]),
-                  Text('Est. 15 mins', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
-                ]),
-                const SizedBox(height: 10),
-                Text('Practice Logical Puzzles', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                const SizedBox(height: 4),
-                Text('Start with 10 questions to improve your accuracy.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
-                const SizedBox(height: 14),
-                PrimaryButton(label: 'Start Practice →', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TestSetupScreen()))),
-              ]),
-            ),
+              const SizedBox(height: 20),
+              Text('TOPICS', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.1)),
+              const SizedBox(height: 12),
+              for (final t in stats) _TopicTile(stat: t),
+              if (weak.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _NextStep(stat: weak.first),
+              ],
+            ],
             const SizedBox(height: 24),
           ]),
         ),
       ),
+    );
+  }
+}
+
+class _TopicTile extends StatelessWidget {
+  final TopicStat stat;
+  const _TopicTile({required this.stat});
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, fg, bg) = SkillGapScreen._level(stat.accuracy);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(stat.topic, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              const SizedBox(height: 2),
+              Text('${stat.category} · ${stat.correct}/${stat.total} correct',
+                  style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+            ])),
+            PillChip(label: label, bg: bg, fg: fg),
+            const SizedBox(width: 8),
+            Text('${(stat.accuracy * 100).round()}%', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          ]),
+          const SizedBox(height: 10),
+          AppProgressBar(value: stat.accuracy, color: fg),
+        ]),
+      ),
+    );
+  }
+}
+
+class _NextStep extends StatelessWidget {
+  final TopicStat stat;
+  const _NextStep({required this.stat});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight, borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withAlpha(60)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.lightbulb_rounded, color: AppColors.primary, size: 16),
+          const SizedBox(width: 6),
+          Text('RECOMMENDED NEXT STEP', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary, letterSpacing: 0.08)),
+        ]),
+        const SizedBox(height: 10),
+        Text('Practice ${stat.topic}', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        const SizedBox(height: 4),
+        Text(
+          stat.isCoding ? 'Run another ${stat.topic} quiz.' : 'Take a ${stat.category} test. ${stat.topic} is your weakest topic there.',
+          style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 14),
+        PrimaryButton(
+          label: 'Start Practice →',
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SkillGapScreen.practiceFor(stat))),
+        ),
+      ]),
     );
   }
 }

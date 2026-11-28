@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../state/app_state.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
@@ -52,13 +54,19 @@ class OnboardingScreen extends StatelessWidget {
             const SizedBox(height: 32),
             PrimaryButton(
               label: 'Get Started',
-              onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SignUpScreen())),
+              onTap: () {
+                context.read<AppState>().completeOnboarding();
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SignUpScreen()));
+              },
             ),
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Text("Already have an account? ", style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
               GestureDetector(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
+                onTap: () {
+                  context.read<AppState>().completeOnboarding();
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+                },
                 child: Text('Log In', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
             ]),

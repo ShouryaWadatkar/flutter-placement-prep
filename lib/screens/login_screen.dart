@@ -2,12 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../core/validators.dart';
+import '../state/app_state.dart';
+import 'package:provider/provider.dart';
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
 import 'main_shell.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  String? _emailError, _passwordError;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _logIn() async {
+    setState(() {
+      _emailError = Validators.email(_email.text);
+      _passwordError = Validators.password(_password.text);
+    });
+    if (_emailError != null || _passwordError != null) return;
+    setState(() => _busy = true);
+    await context.read<AppState>().logIn(_email.text);
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const MainShell()), (_) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +52,7 @@ class LoginScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               GestureDetector(
-                onTap: () => Navigator.pop(context),
+                onTap: () => Navigator.maybePop(context),
                 child: Container(
                   width: 36, height: 36,
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
@@ -36,9 +68,11 @@ class LoginScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Center(child: Text('Continue your placement preparation.', style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary))),
             const SizedBox(height: 32),
-            const AppTextField(label: 'Email Address', hint: 'student@college.edu', keyboardType: TextInputType.emailAddress),
+            AppTextField(label: 'Email Address', hint: 'student@college.edu', keyboardType: TextInputType.emailAddress,
+                controller: _email, errorText: _emailError),
             const SizedBox(height: 16),
-            const AppTextField(label: 'Password', hint: 'Enter your password', obscure: true),
+            AppTextField(label: 'Password', hint: 'Enter your password', obscure: true,
+                controller: _password, errorText: _passwordError),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
@@ -48,10 +82,7 @@ class LoginScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            PrimaryButton(
-              label: 'Log In',
-              onTap: () => Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const MainShell()), (_) => false),
-            ),
+            PrimaryButton(label: 'Log In', loading: _busy, onTap: _logIn),
             const SizedBox(height: 20),
             Row(children: [
               const Expanded(child: Divider(color: AppColors.border)),
@@ -62,7 +93,9 @@ class LoginScreen extends StatelessWidget {
               const Expanded(child: Divider(color: AppColors.border)),
             ]),
             const SizedBox(height: 20),
-            _GoogleButton(onTap: () => Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const MainShell()), (_) => false)),
+            _GoogleButton(onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Google sign-in needs Firebase Auth, which is not set up yet. Use email for now.')),
+            )),
             const SizedBox(height: 32),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Text("Don't have an account? ", style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),

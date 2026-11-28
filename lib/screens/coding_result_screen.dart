@@ -6,18 +6,22 @@ import '../core/widgets.dart';
 class CodingResultScreen extends StatelessWidget {
   final String type;
   final int correct, total;
+
+  /// Builds a fresh quiz with the same settings for "Practice Again".
+  final Widget Function()? onPracticeAgain;
+
   const CodingResultScreen({
     super.key,
     this.type = 'Coding',
-    int? correct,
-    int? score,
+    required this.correct,
     required this.total,
-  }) : correct = correct ?? score ?? 0;
+    this.onPracticeAgain,
+  });
 
   @override
   Widget build(BuildContext context) {
     final wrong = total - correct;
-    final pct = (correct / total * 100).round();
+    final pct = total == 0 ? 0 : (correct / total * 100).round();
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -48,7 +52,7 @@ class CodingResultScreen extends StatelessWidget {
                     Text('$correct / $total', style: GoogleFonts.inter(fontSize: 36, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                     Text('$pct% Score', style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.primary)),
                     const SizedBox(height: 16),
-                    AppProgressBar(value: correct / total),
+                    AppProgressBar(value: total == 0 ? 0 : correct / total),
                     const SizedBox(height: 16),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
                       Column(children: [Text('$correct', style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.success)), Text('Correct', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary))]),
@@ -58,10 +62,12 @@ class CodingResultScreen extends StatelessWidget {
                   ]),
                 ),
                 const SizedBox(height: 24),
-                PrimaryButton(label: 'Practice Again', icon: Icons.refresh_rounded,
-                  onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => CodingResultScreen(type: type, correct: correct, total: total)))),
-                const SizedBox(height: 12),
-                OutlineButton2(label: 'Back to Coding Home', onTap: () => Navigator.pop(context)),
+                if (onPracticeAgain != null) ...[
+                  PrimaryButton(label: 'Practice Again', icon: Icons.refresh_rounded,
+                    onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => onPracticeAgain!()))),
+                  const SizedBox(height: 12),
+                ],
+                OutlineButton2(label: 'Back to Coding Home', onTap: () => Navigator.popUntil(context, (r) => r.isFirst)),
                 const SizedBox(height: 24),
               ]),
             ),

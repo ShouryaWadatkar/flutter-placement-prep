@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
-import 'output_prediction_screen.dart';
-import 'debugging_screen.dart';
-import 'complete_code_screen.dart';
-import 'arrange_code_screen.dart';
+import '../models/questions.dart';
+import 'coding_quiz_screen.dart';
 
 class CodingPracticeSetupScreen extends StatefulWidget {
   final String initialMode;
@@ -38,39 +36,16 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
   }
 
   void _startQuiz() {
-    Widget targetScreen;
-    switch (_selectedMode) {
-      case 'Output Prediction':
-        targetScreen = OutputPredictionScreen(
-          language: _selectedLanguage,
-          difficulty: _selectedDifficulty,
-        );
-        break;
-      case 'Debugging':
-        targetScreen = DebuggingScreen(
-          language: _selectedLanguage,
-        );
-        break;
-      case 'Complete the Code':
-        targetScreen = CompleteCodeScreen(
-          language: _selectedLanguage,
-        );
-        break;
-      case 'Arrange the Code':
-        targetScreen = ArrangeCodeScreen(
-          language: _selectedLanguage,
-        );
-        break;
-      default:
-        targetScreen = OutputPredictionScreen(
-          language: _selectedLanguage,
-          difficulty: _selectedDifficulty,
-        );
-    }
-
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => targetScreen),
+      MaterialPageRoute(
+        builder: (_) => CodingQuizScreen(
+          mode: CodingMode.fromLabel(_selectedMode),
+          language: _selectedLanguage,
+          difficulty: _selectedDifficulty,
+          minutes: int.parse(_selectedTime.split(' ').first),
+        ),
+      ),
     );
   }
 
@@ -307,7 +282,7 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildBulletPoint('10 Questions'),
+                          _buildBulletPoint('Up to 10 questions'),
                           const SizedBox(height: 8),
                           _buildBulletPoint('+1 for every correct answer'),
                           const SizedBox(height: 8),

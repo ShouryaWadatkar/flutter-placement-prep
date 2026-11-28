@@ -1,26 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../models/user_data.dart';
+import '../state/app_state.dart';
 import 'skill_gap_screen.dart';
 
+/// History of all quizzes. Pass [kind] to show only tests or only coding.
 class ProgressHistoryScreen extends StatelessWidget {
-  const ProgressHistoryScreen({super.key});
+  final AttemptKind? kind;
+  const ProgressHistoryScreen({super.key, this.kind});
 
   @override
   Widget build(BuildContext context) {
-    final history = [
-      ('Quantitative Aptitude Test', 'Today', '16 / 20', 0.80),
-      ('Logical Reasoning Test', 'Yesterday', '18 / 20', 0.90),
-      ('Technical Test', '2 days ago', '14 / 20', 0.70),
-      ('Verbal Ability Test', '3 days ago', '17 / 20', 0.85),
-      ('Output Prediction', '4 days ago', '8 / 10', 0.80),
-    ];
+    final state = context.watch<AppState>();
+    final list = kind == null ? state.attempts : state.attemptsOf(kind!);
+    final weak = state.topicStats().where((t) => t.accuracy < 0.7).length;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Progress & History'),
+        title: Text(switch (kind) { AttemptKind.coding => 'Coding History', AttemptKind.test => 'Test Reports', null => 'Progress & History' }),
         leading: GestureDetector(onTap: () => Navigator.pop(context),
           child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
             child: const Icon(Icons.arrow_back_rounded, size: 18, color: AppColors.textPrimary))),
@@ -29,61 +31,81 @@ class ProgressHistoryScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SizedBox(height: 8),
-          // Stats summary
           Row(children: [
-            _StatCard(label: 'Tests Done', value: '24', icon: Icons.quiz_outlined),
+            _StatCard(label: 'Quizzes Done', value: '${list.length}', icon: Icons.quiz_outlined),
             const SizedBox(width: 10),
-            _StatCard(label: 'Avg Score', value: '82%', icon: Icons.trending_up_rounded),
+            _StatCard(label: 'Avg Score', value: list.isEmpty ? '—' : '${AppState.averagePercent(list)}%', icon: Icons.trending_up_rounded),
             const SizedBox(width: 10),
-            _StatCard(label: 'Streak', value: '7d', icon: Icons.local_fire_department_rounded),
+            kind == null
+                ? _StatCard(label: 'Day Streak', value: '${state.streakDays()}', icon: Icons.local_fire_department_rounded)
+                : _StatCard(label: 'Best Score', value: list.isEmpty ? '—' : '${AppState.bestPercent(list)}%', icon: Icons.emoji_events_outlined),
           ]),
-          const SizedBox(height: 20),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('Skill Gap Analysis', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          if (kind == null && state.attempts.isNotEmpty) ...[
+            const SizedBox(height: 20),
             GestureDetector(
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SkillGapScreen())),
-              child: Text('View →', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary)),
-            ),
-          ]),
-          const SizedBox(height: 14),
-          GestureDetector(
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SkillGapScreen())),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.primary.withAlpha(60))),
-              child: Row(children: [
-                const Icon(Icons.insights_rounded, color: AppColors.primary, size: 24),
-                const SizedBox(width: 14),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('4 areas need attention', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                  Text('Tap to see your skill gap analysis', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
-                ])),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 20),
-              ]),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text('Test History', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          const SizedBox(height: 14),
-          ...history.map((h) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Expanded(child: Text(h.$1, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(20)),
-                    child: Text(h.$3, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary))),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.primary.withAlpha(60))),
+                child: Row(children: [
+                  const Icon(Icons.insights_rounded, color: AppColors.primary, size: 24),
+                  const SizedBox(width: 14),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(weak == 0 ? 'All topics on track' : '$weak topic${weak == 1 ? '' : 's'} need attention',
+                        style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    Text('Tap to see your skill gap analysis', style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                  ])),
+                  const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 20),
                 ]),
-                const SizedBox(height: 4),
-                Text(h.$2, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted)),
-                const SizedBox(height: 8),
-                AppProgressBar(value: h.$4),
-              ]),
+              ),
             ),
-          )),
+          ],
           const SizedBox(height: 24),
+          Text('Recent Sessions', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          const SizedBox(height: 14),
+          if (list.isEmpty)
+            const EmptyState(
+              icon: Icons.history_rounded,
+              title: 'No sessions yet',
+              message: 'Your finished tests and coding quizzes will be listed here.',
+            )
+          else
+            for (final a in list) AttemptTile(attempt: a),
+          const SizedBox(height: 24),
+        ]),
+      ),
+    );
+  }
+}
+
+class AttemptTile extends StatelessWidget {
+  final QuizAttempt attempt;
+  const AttemptTile({super.key, required this.attempt});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = attempt;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(width: 38, height: 38, decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),
+              child: Icon(a.kind == AttemptKind.coding ? Icons.code_rounded : Icons.quiz_outlined, color: AppColors.primary, size: 18)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(a.title, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              Text([relativeDay(a.date), if (a.detail.isNotEmpty) a.detail].join(' · '),
+                  style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted)),
+            ])),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(20)),
+              child: Text('${a.correct} / ${a.total}', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary))),
+          ]),
+          const SizedBox(height: 10),
+          AppProgressBar(value: a.percent / 100),
         ]),
       ),
     );
