@@ -18,32 +18,49 @@ class UserProfile {
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 
   String get initials {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
-    return (parts.first[0] + (parts.length > 1 ? parts.last[0] : '')).toUpperCase();
+    return (parts.first[0] + (parts.length > 1 ? parts.last[0] : ''))
+        .toUpperCase();
   }
 
-  UserProfile copyWith({String? name, String? email, String? college, String? course, String? year, String? branch}) =>
-      UserProfile(
-        name: name ?? this.name,
-        email: email ?? this.email,
-        college: college ?? this.college,
-        course: course ?? this.course,
-        year: year ?? this.year,
-        branch: branch ?? this.branch,
-      );
+  UserProfile copyWith({
+    String? name,
+    String? email,
+    String? college,
+    String? course,
+    String? year,
+    String? branch,
+  }) => UserProfile(
+    name: name ?? this.name,
+    email: email ?? this.email,
+    college: college ?? this.college,
+    course: course ?? this.course,
+    year: year ?? this.year,
+    branch: branch ?? this.branch,
+  );
 
-  Map<String, dynamic> toJson() =>
-      {'name': name, 'email': email, 'college': college, 'course': course, 'year': year, 'branch': branch};
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'email': email,
+    'college': college,
+    'course': course,
+    'year': year,
+    'branch': branch,
+  };
 
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
-        name: j['name'] as String? ?? '',
-        email: j['email'] as String? ?? '',
-        college: j['college'] as String? ?? '',
-        course: j['course'] as String? ?? '',
-        year: j['year'] as String? ?? '',
-        branch: j['branch'] as String? ?? '',
-      );
+    name: j['name'] as String? ?? '',
+    email: j['email'] as String? ?? '',
+    college: j['college'] as String? ?? '',
+    course: j['course'] as String? ?? '',
+    year: j['year'] as String? ?? '',
+    branch: j['branch'] as String? ?? '',
+  );
 }
 
 enum AttemptKind { test, coding }
@@ -81,28 +98,30 @@ class QuizAttempt {
   int get percent => total == 0 ? 0 : (correct / total * 100).round();
 
   Map<String, dynamic> toJson() => {
-        'kind': kind.name,
-        'title': title,
-        'detail': detail,
-        'correct': correct,
-        'total': total,
-        'answered': answered,
-        'seconds': seconds,
-        'date': date.toIso8601String(),
-        'topics': topics,
-      };
+    'kind': kind.name,
+    'title': title,
+    'detail': detail,
+    'correct': correct,
+    'total': total,
+    'answered': answered,
+    'seconds': seconds,
+    'date': date.toIso8601String(),
+    'topics': topics,
+  };
 
   factory QuizAttempt.fromJson(Map<String, dynamic> j) => QuizAttempt(
-        kind: AttemptKind.values.byName(j['kind'] as String),
-        title: j['title'] as String,
-        detail: j['detail'] as String? ?? '',
-        correct: j['correct'] as int,
-        total: j['total'] as int,
-        answered: j['answered'] as int? ?? j['total'] as int,
-        seconds: j['seconds'] as int? ?? 0,
-        date: DateTime.parse(j['date'] as String),
-        topics: ((j['topics'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, List<int>.from(v as List))),
-      );
+    kind: AttemptKind.values.byName(j['kind'] as String),
+    title: j['title'] as String,
+    detail: j['detail'] as String? ?? '',
+    correct: j['correct'] as int,
+    total: j['total'] as int,
+    answered: j['answered'] as int? ?? j['total'] as int,
+    seconds: j['seconds'] as int? ?? 0,
+    date: DateTime.parse(j['date'] as String),
+    topics: ((j['topics'] as Map?) ?? {}).map(
+      (k, v) => MapEntry(k as String, List<int>.from(v as List)),
+    ),
+  );
 }
 
 /// Accuracy for one topic across all attempts.

@@ -21,14 +21,14 @@ class AptitudeQuestion {
   });
 
   factory AptitudeQuestion.fromJson(Map<String, dynamic> j) => AptitudeQuestion(
-        category: j['category'] as String,
-        topic: j['topic'] as String,
-        difficulty: j['difficulty'] as String,
-        text: j['text'] as String,
-        options: List<String>.from(j['options'] as List),
-        correct: j['correct'] as int,
-        explanation: (j['explanation'] as String?) ?? '',
-      );
+    category: j['category'] as String,
+    topic: j['topic'] as String,
+    difficulty: j['difficulty'] as String,
+    text: j['text'] as String,
+    options: List<String>.from(j['options'] as List),
+    correct: j['correct'] as int,
+    explanation: (j['explanation'] as String?) ?? '',
+  );
 }
 
 enum CodingMode {
@@ -41,9 +41,12 @@ enum CodingMode {
   final String key;
   final String label;
 
-  static CodingMode fromKey(String key) => values.firstWhere((m) => m.key == key);
-  static CodingMode fromLabel(String label) =>
-      values.firstWhere((m) => m.label == label, orElse: () => outputPrediction);
+  static CodingMode fromKey(String key) =>
+      values.firstWhere((m) => m.key == key);
+  static CodingMode fromLabel(String label) => values.firstWhere(
+    (m) => m.label == label,
+    orElse: () => outputPrediction,
+  );
 }
 
 class CodingQuestion {
@@ -74,14 +77,14 @@ class CodingQuestion {
   bool get isArrange => mode == CodingMode.arrangeCode;
 
   factory CodingQuestion.fromJson(Map<String, dynamic> j) => CodingQuestion(
-        mode: CodingMode.fromKey(j['mode'] as String),
-        language: j['language'] as String,
-        difficulty: j['difficulty'] as String,
-        prompt: j['prompt'] as String,
-        code: (j['code'] as String?) ?? '',
-        options: List<String>.from((j['options'] as List?) ?? const []),
-        correct: (j['correct'] as int?) ?? -1,
-        blocks: List<String>.from((j['blocks'] as List?) ?? const []),
-        explanation: (j['explanation'] as String?) ?? '',
-      );
+    mode: CodingMode.fromKey(j['mode'] as String),
+    language: j['language'] as String,
+    difficulty: j['difficulty'] as String,
+    prompt: j['prompt'] as String,
+    code: (j['code'] as String?) ?? '',
+    options: List<String>.from((j['options'] as List?) ?? const []),
+    correct: (j['correct'] as int?) ?? -1,
+    blocks: List<String>.from((j['blocks'] as List?) ?? const []),
+    explanation: (j['explanation'] as String?) ?? '',
+  );
 }

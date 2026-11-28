@@ -76,22 +76,33 @@ class _BottomNav extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => onTap(i),
                   behavior: HitTestBehavior.opaque,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Icon(
-                        isActive ? activeIcon : inactiveIcon,
-                        key: ValueKey(isActive),
-                        color: isActive ? AppColors.primary : AppColors.textMuted,
-                        size: 24,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: Icon(
+                          isActive ? activeIcon : inactiveIcon,
+                          key: ValueKey(isActive),
+                          color: isActive
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                          size: 24,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(label, style: GoogleFonts.inter(
-                      fontSize: 11, fontWeight: FontWeight.w500,
-                      color: isActive ? AppColors.primary : AppColors.textMuted,
-                    )),
-                  ]),
+                      const SizedBox(height: 4),
+                      Text(
+                        label,
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: isActive
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }),

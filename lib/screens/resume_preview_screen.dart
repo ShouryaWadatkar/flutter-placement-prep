@@ -30,7 +30,11 @@ class ResumePreviewScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppColors.border),
                           ),
-                          child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.textPrimary),
+                          child: const Icon(
+                            Icons.arrow_back_rounded,
+                            size: 20,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -64,7 +68,11 @@ class ResumePreviewScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Icon(Icons.share_outlined, size: 20, color: AppColors.textPrimary),
+                    child: const Icon(
+                      Icons.share_outlined,
+                      size: 20,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ],
               ),
@@ -73,7 +81,10 @@ class ResumePreviewScreen extends StatelessWidget {
             // Scrollable Resume Document Sheet
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 child: Column(
                   children: [
                     Container(
@@ -110,7 +121,10 @@ class ResumePreviewScreen extends StatelessWidget {
                                 Text(
                                   'vishal@example.com • +91 98765 43210 • Bangalore, India',
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary),
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
@@ -130,25 +144,42 @@ class ResumePreviewScreen extends StatelessWidget {
                           const SizedBox(height: 16),
 
                           // Professional Summary
-                          _buildSectionHeader(Icons.person_outline_rounded, 'PROFESSIONAL SUMMARY'),
+                          _buildSectionHeader(
+                            Icons.person_outline_rounded,
+                            'PROFESSIONAL SUMMARY',
+                          ),
                           const SizedBox(height: 6),
                           Text(
                             'Dedicated Computer Science student with strong foundations in Data Structures, Algorithms, and Software Engineering.',
-                            style: GoogleFonts.inter(fontSize: 12, height: 1.4, color: AppColors.textSecondary),
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              height: 1.4,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                           const SizedBox(height: 18),
 
                           // Education
-                          _buildSectionHeader(Icons.school_outlined, 'EDUCATION'),
+                          _buildSectionHeader(
+                            Icons.school_outlined,
+                            'EDUCATION',
+                          ),
                           const SizedBox(height: 6),
                           Text(
                             'B.Tech in Computer Science & Engineering',
-                            style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'CGPA 8.8 / 10',
-                            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary),
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                           const SizedBox(height: 18),
 
@@ -158,47 +189,77 @@ class ResumePreviewScreen extends StatelessWidget {
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
-                            children: ['Python', 'Java', 'C++', 'SQL', 'Git', 'REST APIs'].map((skill) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F1F1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  skill,
-                                  style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
-                                ),
-                              );
-                            }).toList(),
+                            children:
+                                [
+                                  'Python',
+                                  'Java',
+                                  'C++',
+                                  'SQL',
+                                  'Git',
+                                  'REST APIs',
+                                ].map((skill) {
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF1F1F1),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      skill,
+                                      style: GoogleFonts.inter(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
                           ),
                           const SizedBox(height: 18),
 
                           // Projects
-                          _buildSectionHeader(Icons.folder_open_rounded, 'PROJECTS'),
+                          _buildSectionHeader(
+                            Icons.folder_open_rounded,
+                            'PROJECTS',
+                          ),
                           const SizedBox(height: 8),
                           _buildProjectItem(
                             title: 'Placement Prep Mobile Suite',
-                            description: 'Comprehensive offline-first learning system designed for algorithmic preparation and interactive mock assessments.',
+                            description:
+                                'Comprehensive offline-first learning system designed for algorithmic preparation and interactive mock assessments.',
                           ),
                           const SizedBox(height: 12),
                           _buildProjectItem(
                             title: 'Real-time Quiz Engine',
-                            description: 'High-concurrency distributed engine handling synchronized multi-participant evaluation sessions.',
+                            description:
+                                'High-concurrency distributed engine handling synchronized multi-participant evaluation sessions.',
                           ),
                           const SizedBox(height: 18),
 
                           // Certifications
-                          _buildSectionHeader(Icons.verified_outlined, 'CERTIFICATIONS'),
+                          _buildSectionHeader(
+                            Icons.verified_outlined,
+                            'CERTIFICATIONS',
+                          ),
                           const SizedBox(height: 6),
                           Text(
                             'Data Structures Specialization',
-                            style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Issued by Coursera & UC San Diego',
-                            style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary),
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -207,8 +268,20 @@ class ResumePreviewScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Format: 1-Page Standard', style: GoogleFonts.inter(fontSize: 11, color: AppColors.textMuted)),
-                        Text('A4 Layout Compatible', style: GoogleFonts.inter(fontSize: 11, color: AppColors.textMuted)),
+                        Text(
+                          'Format: 1-Page Standard',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        Text(
+                          'A4 Layout Compatible',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 20),
@@ -231,14 +304,24 @@ class ResumePreviewScreen extends StatelessWidget {
                       height: 48,
                       child: OutlinedButton.icon(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textPrimary),
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: AppColors.textPrimary,
+                        ),
                         label: Text(
                           'Edit Resume',
-                          style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: AppColors.border),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -250,18 +333,30 @@ class ResumePreviewScreen extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Resume PDF saved and downloaded!')),
+                            const SnackBar(
+                              content: Text('Resume PDF saved and downloaded!'),
+                            ),
                           );
                         },
-                        icon: const Icon(Icons.save_outlined, size: 18, color: Colors.white),
+                        icon: const Icon(
+                          Icons.save_outlined,
+                          size: 18,
+                          color: Colors.white,
+                        ),
                         label: Text(
                           'Save Resume',
-                          style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -293,7 +388,10 @@ class ResumePreviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProjectItem({required String title, required String description}) {
+  Widget _buildProjectItem({
+    required String title,
+    required String description,
+  }) {
     return Container(
       padding: const EdgeInsets.only(left: 10),
       decoration: const BoxDecoration(
@@ -304,12 +402,20 @@ class ResumePreviewScreen extends StatelessWidget {
         children: [
           Text(
             title,
-            style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+            style: GoogleFonts.inter(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 3),
           Text(
             description,
-            style: GoogleFonts.inter(fontSize: 11, height: 1.35, color: AppColors.textSecondary),
+            style: GoogleFonts.inter(
+              fontSize: 11,
+              height: 1.35,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),

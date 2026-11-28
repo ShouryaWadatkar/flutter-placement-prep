@@ -34,7 +34,11 @@ class ResumeHomeScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppColors.border),
                           ),
-                          child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.textPrimary),
+                          child: const Icon(
+                            Icons.arrow_back_rounded,
+                            size: 20,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -56,7 +60,11 @@ class ResumeHomeScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.textPrimary),
+                    child: const Icon(
+                      Icons.more_vert_rounded,
+                      size: 20,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ],
               ),
@@ -98,7 +106,10 @@ class ResumeHomeScreen extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               'Last updated today',
-                              style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary),
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -109,7 +120,11 @@ class ResumeHomeScreen extends StatelessWidget {
                             color: const Color(0xFFF7F4F0),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.article_outlined, color: AppColors.primary, size: 24),
+                          child: const Icon(
+                            Icons.article_outlined,
+                            color: AppColors.primary,
+                            size: 24,
+                          ),
                         ),
                       ],
                     ),
@@ -119,11 +134,19 @@ class ResumeHomeScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Profile Strength',
-                          style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                         Text(
                           '80% complete',
-                          style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ],
                     ),
@@ -134,7 +157,9 @@ class ResumeHomeScreen extends StatelessWidget {
                         value: 0.8,
                         minHeight: 8,
                         backgroundColor: AppColors.border,
-                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -145,18 +170,30 @@ class ResumeHomeScreen extends StatelessWidget {
                         onPressed: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => const ResumeBuilderScreen()),
+                            MaterialPageRoute(
+                              builder: (_) => const ResumeBuilderScreen(),
+                            ),
                           );
                         },
-                        icon: const Icon(Icons.edit_note_rounded, size: 20, color: Colors.white),
+                        icon: const Icon(
+                          Icons.edit_note_rounded,
+                          size: 20,
+                          color: Colors.white,
+                        ),
                         label: Text(
                           'Continue Editing',
-                          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                          style: GoogleFonts.inter(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -185,7 +222,9 @@ class ResumeHomeScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const ResumeDetailsScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const ResumeDetailsScreen(),
+                    ),
                   );
                 },
               ),
@@ -199,7 +238,9 @@ class ResumeHomeScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const ResumePreviewScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const ResumePreviewScreen(),
+                    ),
                   );
                 },
               ),
@@ -215,7 +256,9 @@ class ResumeHomeScreen extends StatelessWidget {
                     context: context,
                     backgroundColor: AppColors.surface,
                     shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
                     ),
                     builder: (ctx) => Padding(
                       padding: const EdgeInsets.all(24),
@@ -225,17 +268,46 @@ class ResumeHomeScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.tips_and_updates_outlined, color: AppColors.primary, size: 24),
+                              const Icon(
+                                Icons.tips_and_updates_outlined,
+                                color: AppColors.primary,
+                                size: 24,
+                              ),
                               const SizedBox(width: 10),
-                              Text('ATS Resume Tips', style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                              Text(
+                                'ATS Resume Tips',
+                                style: GoogleFonts.inter(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 14),
-                          Text('1. Use standard headings (Education, Experience, Skills).', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textPrimary)),
+                          Text(
+                            '1. Use standard headings (Education, Experience, Skills).',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                           const SizedBox(height: 8),
-                          Text('2. Include metrics and quantifiable achievements (e.g. 40% speedup).', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textPrimary)),
+                          Text(
+                            '2. Include metrics and quantifiable achievements (e.g. 40% speedup).',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                           const SizedBox(height: 8),
-                          Text('3. Match key technical keywords directly from job descriptions.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textPrimary)),
+                          Text(
+                            '3. Match key technical keywords directly from job descriptions.',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                           const SizedBox(height: 20),
                         ],
                       ),
@@ -261,16 +333,27 @@ class ResumeHomeScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.speed_rounded, size: 20, color: Color(0xFF9E4828)),
+                            const Icon(
+                              Icons.speed_rounded,
+                              size: 20,
+                              color: Color(0xFF9E4828),
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'Resume Score',
-                              style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                              style: GoogleFonts.inter(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ],
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
@@ -292,8 +375,22 @@ class ResumeHomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text('82', style: GoogleFonts.inter(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                        Text(' / 100', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                        Text(
+                          '82',
+                          style: GoogleFonts.inter(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          ' / 100',
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -303,30 +400,45 @@ class ResumeHomeScreen extends StatelessWidget {
                         value: 0.82,
                         minHeight: 8,
                         backgroundColor: Color(0xFFE4DFD8),
-                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFA84826)),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Color(0xFFA84826),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
                     Text(
                       'Good — a few improvements can make it stronger.',
-                      style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary),
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     GestureDetector(
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const ResumeBuilderScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const ResumeBuilderScreen(),
+                          ),
                         );
                       },
                       child: Row(
                         children: [
                           Text(
                             'See detailed score breakdown',
-                            style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF9E4828)),
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF9E4828),
+                            ),
                           ),
                           const SizedBox(width: 6),
-                          const Icon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFF9E4828)),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: Color(0xFF9E4828),
+                          ),
                         ],
                       ),
                     ),
@@ -372,13 +484,30 @@ class ResumeHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 3),
-                  Text(subtitle, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.textMuted,
+              size: 20,
+            ),
           ],
         ),
       ),

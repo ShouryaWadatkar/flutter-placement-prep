@@ -6,10 +6,14 @@ import 'coding_quiz_screen.dart';
 
 class CodingPracticeSetupScreen extends StatefulWidget {
   final String initialMode;
-  const CodingPracticeSetupScreen({super.key, this.initialMode = 'Output Prediction'});
+  const CodingPracticeSetupScreen({
+    super.key,
+    this.initialMode = 'Output Prediction',
+  });
 
   @override
-  State<CodingPracticeSetupScreen> createState() => _CodingPracticeSetupScreenState();
+  State<CodingPracticeSetupScreen> createState() =>
+      _CodingPracticeSetupScreenState();
 }
 
 class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
@@ -58,7 +62,10 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -77,7 +84,11 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                               shape: BoxShape.circle,
                               border: Border.all(color: AppColors.border),
                             ),
-                            child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.textPrimary),
+                            child: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 20,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -120,17 +131,25 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                     // 2x2 Grid of practice modes
                     Row(
                       children: [
-                        Expanded(child: _buildModeCard(_modes[0].$1, _modes[0].$2)),
+                        Expanded(
+                          child: _buildModeCard(_modes[0].$1, _modes[0].$2),
+                        ),
                         const SizedBox(width: 12),
-                        Expanded(child: _buildModeCard(_modes[1].$1, _modes[1].$2)),
+                        Expanded(
+                          child: _buildModeCard(_modes[1].$1, _modes[1].$2),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Expanded(child: _buildModeCard(_modes[2].$1, _modes[2].$2)),
+                        Expanded(
+                          child: _buildModeCard(_modes[2].$1, _modes[2].$2),
+                        ),
                         const SizedBox(width: 12),
-                        Expanded(child: _buildModeCard(_modes[3].$1, _modes[3].$2)),
+                        Expanded(
+                          child: _buildModeCard(_modes[3].$1, _modes[3].$2),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 22),
@@ -152,14 +171,21 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: GestureDetector(
-                              onTap: () => setState(() => _selectedLanguage = lang),
+                              onTap: () =>
+                                  setState(() => _selectedLanguage = lang),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFFFDF1ED) : AppColors.surface,
+                                  color: isSelected
+                                      ? const Color(0xFFFDF1ED)
+                                      : AppColors.surface,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: isSelected ? AppColors.primary : AppColors.border,
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.border,
                                     width: isSelected ? 1.5 : 1,
                                   ),
                                 ),
@@ -168,8 +194,12 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                                   lang,
                                   style: GoogleFonts.inter(
                                     fontSize: 13,
-                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -197,14 +227,21 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: GestureDetector(
-                              onTap: () => setState(() => _selectedDifficulty = diff),
+                              onTap: () =>
+                                  setState(() => _selectedDifficulty = diff),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFFFDF1ED) : AppColors.surface,
+                                  color: isSelected
+                                      ? const Color(0xFFFDF1ED)
+                                      : AppColors.surface,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: isSelected ? AppColors.primary : AppColors.border,
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.border,
                                     width: isSelected ? 1.5 : 1,
                                   ),
                                 ),
@@ -213,8 +250,12 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                                   diff,
                                   style: GoogleFonts.inter(
                                     fontSize: 13,
-                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -244,12 +285,18 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                             child: GestureDetector(
                               onTap: () => setState(() => _selectedTime = t),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFFFDF1ED) : AppColors.surface,
+                                  color: isSelected
+                                      ? const Color(0xFFFDF1ED)
+                                      : AppColors.surface,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: isSelected ? AppColors.primary : AppColors.border,
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.border,
                                     width: isSelected ? 1.5 : 1,
                                   ),
                                 ),
@@ -258,8 +305,12 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                                   t,
                                   style: GoogleFonts.inter(
                                     fontSize: 13,
-                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -288,7 +339,9 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                           const SizedBox(height: 8),
                           _buildBulletPoint('No negative marking'),
                           const SizedBox(height: 8),
-                          _buildBulletPoint('Timer starts only after Start Quiz'),
+                          _buildBulletPoint(
+                            'Timer starts only after Start Quiz',
+                          ),
                         ],
                       ),
                     ),
@@ -309,7 +362,9 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -323,7 +378,11 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ],
                   ),
                 ),
@@ -376,7 +435,11 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                       color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.check, size: 13, color: Colors.white),
+                    child: const Icon(
+                      Icons.check,
+                      size: 13,
+                      color: Colors.white,
+                    ),
                   ),
               ],
             ),
