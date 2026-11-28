@@ -74,7 +74,11 @@ class ResumeBuilderScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.textPrimary),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -105,7 +109,10 @@ class ResumeBuilderScreen extends StatelessWidget {
             // Main Content
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 child: Column(
                   children: [
                     // Overall Completion Card
@@ -145,12 +152,16 @@ class ResumeBuilderScreen extends StatelessWidget {
                             children: List.generate(6, (i) {
                               final isFilled = i < 3;
                               return Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: isFilled ? AppColors.primary : const Color(0xFFD6D4CD),
+                                  color: isFilled
+                                      ? AppColors.primary
+                                      : const Color(0xFFD6D4CD),
                                 ),
                               );
                             }),
@@ -168,7 +179,9 @@ class ResumeBuilderScreen extends StatelessWidget {
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => const ResumeDetailsScreen()),
+                              MaterialPageRoute(
+                                builder: (_) => const ResumeDetailsScreen(),
+                              ),
                             );
                           },
                           child: Container(
@@ -187,12 +200,17 @@ class ResumeBuilderScreen extends StatelessWidget {
                                     color: const Color(0xFFF7F6F2),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: Icon(sec.icon, color: AppColors.primary, size: 22),
+                                  child: Icon(
+                                    sec.icon,
+                                    color: AppColors.primary,
+                                    size: 22,
+                                  ),
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         sec.title,
@@ -204,12 +222,19 @@ class ResumeBuilderScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 3,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: sec.isComplete
                                               ? AppColors.primaryLight
-                                              : (sec.isInProgress ? const Color(0xFFEFEFEF) : const Color(0xFFF2F2F2)),
-                                          borderRadius: BorderRadius.circular(6),
+                                              : (sec.isInProgress
+                                                    ? const Color(0xFFEFEFEF)
+                                                    : const Color(0xFFF2F2F2)),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                         child: Text(
                                           sec.status,
@@ -218,14 +243,20 @@ class ResumeBuilderScreen extends StatelessWidget {
                                             fontWeight: FontWeight.w600,
                                             color: sec.isComplete
                                                 ? AppColors.primary
-                                                : (sec.isInProgress ? AppColors.textPrimary : AppColors.textMuted),
+                                                : (sec.isInProgress
+                                                      ? AppColors.textPrimary
+                                                      : AppColors.textMuted),
                                           ),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: AppColors.textMuted,
+                                  size: 20,
+                                ),
                               ],
                             ),
                           ),
@@ -251,17 +282,25 @@ class ResumeBuilderScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const ResumePreviewScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const ResumePreviewScreen(),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: Text(
                     'Continue',
-                    style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

@@ -4,17 +4,21 @@ import 'package:placement_prep/models/user_data.dart';
 import 'package:placement_prep/state/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-QuizAttempt attempt(DateTime date, {int correct = 5, int total = 10, Map<String, List<int>> topics = const {}}) =>
-    QuizAttempt(
-      kind: AttemptKind.test,
-      title: 'Logical Reasoning',
-      correct: correct,
-      total: total,
-      answered: total,
-      seconds: 60,
-      date: date,
-      topics: topics,
-    );
+QuizAttempt attempt(
+  DateTime date, {
+  int correct = 5,
+  int total = 10,
+  Map<String, List<int>> topics = const {},
+}) => QuizAttempt(
+  kind: AttemptKind.test,
+  title: 'Logical Reasoning',
+  correct: correct,
+  total: total,
+  answered: total,
+  seconds: 60,
+  date: date,
+  topics: topics,
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -76,7 +80,10 @@ void main() {
     for (final d in [1, 2, 4]) {
       await s.addAttempt(attempt(today.subtract(Duration(days: d))));
     }
-    expect(s.streakDays(now: today), 2); // yesterday + the day before; gap at day 3
+    expect(
+      s.streakDays(now: today),
+      2,
+    ); // yesterday + the day before; gap at day 3
     await s.addAttempt(attempt(today));
     expect(s.streakDays(now: today), 3);
   });
@@ -84,8 +91,23 @@ void main() {
   test('topic stats merge attempts and sort weakest first', () async {
     final s = await AppState.load();
     await s.logIn('a@x.com');
-    await s.addAttempt(attempt(DateTime.now(), topics: {'Logical Reasoning: Clocks': [1, 2], 'Coding: Debugging': [3, 3]}));
-    await s.addAttempt(attempt(DateTime.now(), topics: {'Logical Reasoning: Clocks': [0, 2]}));
+    await s.addAttempt(
+      attempt(
+        DateTime.now(),
+        topics: {
+          'Logical Reasoning: Clocks': [1, 2],
+          'Coding: Debugging': [3, 3],
+        },
+      ),
+    );
+    await s.addAttempt(
+      attempt(
+        DateTime.now(),
+        topics: {
+          'Logical Reasoning: Clocks': [0, 2],
+        },
+      ),
+    );
     final stats = s.topicStats();
     expect(stats.first.topic, 'Clocks');
     expect(stats.first.category, 'Logical Reasoning');

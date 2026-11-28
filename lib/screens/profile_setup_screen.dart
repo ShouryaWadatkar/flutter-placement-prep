@@ -17,12 +17,29 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   late final UserProfile _profile = context.read<AppState>().profile!;
   late final _nameController = TextEditingController(text: _profile.name);
   late final _collegeController = TextEditingController(text: _profile.college);
-  late String _selectedCourse = _courses.contains(_profile.course) ? _profile.course : _courses.first;
-  late String _selectedYear = _years.contains(_profile.year) ? _profile.year : _years[2];
-  late String _selectedBranch = _branches.contains(_profile.branch) ? _profile.branch : _branches.first;
+  late String _selectedCourse = _courses.contains(_profile.course)
+      ? _profile.course
+      : _courses.first;
+  late String _selectedYear = _years.contains(_profile.year)
+      ? _profile.year
+      : _years[2];
+  late String _selectedBranch = _branches.contains(_profile.branch)
+      ? _profile.branch
+      : _branches.first;
 
-  final _courses = ['B.Tech / B.E.', 'BCA', 'B.Sc Computer Science', 'M.Tech', 'MCA'];
-  final _years = ['1st Year (Freshman)', '2nd Year (Sophomore)', '3rd Year (Junior)', '4th Year (Senior)'];
+  final _courses = [
+    'B.Tech / B.E.',
+    'BCA',
+    'B.Sc Computer Science',
+    'M.Tech',
+    'MCA',
+  ];
+  final _years = [
+    '1st Year (Freshman)',
+    '2nd Year (Sophomore)',
+    '3rd Year (Junior)',
+    '4th Year (Senior)',
+  ];
   final _branches = [
     'Computer Science & Engineering',
     'Information Technology',
@@ -63,11 +80,18 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.textPrimary),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(20),
@@ -155,7 +179,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         _buildDropdown(
                           value: _selectedCourse,
                           items: _courses,
-                          onChanged: (val) => setState(() => _selectedCourse = val!),
+                          onChanged: (val) =>
+                              setState(() => _selectedCourse = val!),
                         ),
                       ],
                     ),
@@ -170,7 +195,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         _buildDropdown(
                           value: _selectedYear,
                           items: _years,
-                          onChanged: (val) => setState(() => _selectedYear = val!),
+                          onChanged: (val) =>
+                              setState(() => _selectedYear = val!),
                         ),
                       ],
                     ),
@@ -196,16 +222,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 child: ElevatedButton(
                   onPressed: () async {
                     if (_nameController.text.trim().length < 2) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter your name')));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Please enter your name')),
+                      );
                       return;
                     }
-                    await context.read<AppState>().updateProfile(_profile.copyWith(
-                      name: _nameController.text.trim(),
-                      college: _collegeController.text.trim(),
-                      course: _selectedCourse,
-                      year: _selectedYear,
-                      branch: _selectedBranch,
-                    ));
+                    await context.read<AppState>().updateProfile(
+                      _profile.copyWith(
+                        name: _nameController.text.trim(),
+                        college: _collegeController.text.trim(),
+                        course: _selectedCourse,
+                        year: _selectedYear,
+                        branch: _selectedBranch,
+                      ),
+                    );
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Profile saved')),
@@ -218,7 +248,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: Text(
                     'Continue',
@@ -277,9 +309,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         style: GoogleFonts.inter(fontSize: 14, color: AppColors.textPrimary),
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: GoogleFonts.inter(fontSize: 14, color: AppColors.textMuted),
+          hintStyle: GoogleFonts.inter(
+            fontSize: 14,
+            color: AppColors.textMuted,
+          ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
         ),
       ),
     );
@@ -301,14 +339,21 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary, size: 20),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: AppColors.textSecondary,
+            size: 20,
+          ),
           items: items.map((e) {
             return DropdownMenuItem(
               value: e,
               child: Text(
                 e,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(fontSize: 14, color: AppColors.textPrimary),
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                ),
               ),
             );
           }).toList(),

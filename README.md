@@ -19,11 +19,13 @@ A Flutter app for students preparing for campus placements. It covers aptitude t
 ```bash
 flutter pub get
 flutter run            # pick a device: Android, iOS, web, Windows…
-flutter test           # unit + widget tests
+flutter test --coverage   # unit + widget tests (CI requires ≥ 60% line coverage)
 flutter analyze
+dart format lib test      # CI fails on unformatted code
 ```
 
-Requires the Flutter SDK with Dart `^3.12`.
+Requires Flutter ≥ 3.44 (Dart ≥ 3.12). CI pins Flutter 3.44.4. To change it, edit `FLUTTER_VERSION` in `.github/workflows/ci.yml`.
+Platform minimums: Android SDK 24 (targets 36), iOS 14.0.
 
 ## Project structure
 

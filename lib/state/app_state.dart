@@ -40,17 +40,29 @@ class AppState extends ChangeNotifier {
 
   void _loadUser(String email) {
     final p = _prefs.getString(_kProfile(email));
-    profile = p == null ? UserProfile(name: _nameFromEmail(email), email: email) : UserProfile.fromJson(jsonDecode(p));
+    profile = p == null
+        ? UserProfile(name: _nameFromEmail(email), email: email)
+        : UserProfile.fromJson(jsonDecode(p));
     final a = _prefs.getString(_kAttempts(email));
     attempts = a == null
         ? []
-        : (jsonDecode(a) as List).map((e) => QuizAttempt.fromJson(e as Map<String, dynamic>)).toList();
+        : (jsonDecode(a) as List)
+              .map((e) => QuizAttempt.fromJson(e as Map<String, dynamic>))
+              .toList();
   }
 
   static String _nameFromEmail(String email) {
-    final local = email.split('@').first.replaceAll(RegExp(r'[._\-0-9]+'), ' ').trim();
+    final local = email
+        .split('@')
+        .first
+        .replaceAll(RegExp(r'[._\-0-9]+'), ' ')
+        .trim();
     if (local.isEmpty) return 'Student';
-    return local.split(' ').where((w) => w.isNotEmpty).map((w) => w[0].toUpperCase() + w.substring(1)).join(' ');
+    return local
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .map((w) => w[0].toUpperCase() + w.substring(1))
+        .join(' ');
   }
 
   // ─── Account ─────────────────────────────────────────────────────────────
@@ -87,14 +99,18 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> updateProfile(UserProfile updated) async {
-    profile = updated.copyWith(email: profile!.email); // email is the account key
+    profile = updated.copyWith(
+      email: profile!.email,
+    ); // email is the account key
     await _saveProfile();
     notifyListeners();
   }
 
   Future<void> _saveProfile() async {
     final p = profile;
-    if (p != null) await _prefs.setString(_kProfile(p.email), jsonEncode(p.toJson()));
+    if (p != null) {
+      await _prefs.setString(_kProfile(p.email), jsonEncode(p.toJson()));
+    }
   }
 
   // ─── Quiz history ────────────────────────────────────────────────────────
@@ -103,18 +119,25 @@ class AppState extends ChangeNotifier {
     attempts = [attempt, ...attempts];
     final p = profile;
     if (p != null) {
-      await _prefs.setString(_kAttempts(p.email), jsonEncode(attempts.map((a) => a.toJson()).toList()));
+      await _prefs.setString(
+        _kAttempts(p.email),
+        jsonEncode(attempts.map((a) => a.toJson()).toList()),
+      );
     }
     notifyListeners();
   }
 
-  List<QuizAttempt> attemptsOf(AttemptKind kind) => attempts.where((a) => a.kind == kind).toList();
+  List<QuizAttempt> attemptsOf(AttemptKind kind) =>
+      attempts.where((a) => a.kind == kind).toList();
 
-  static int averagePercent(List<QuizAttempt> list) =>
-      list.isEmpty ? 0 : (list.map((a) => a.percent).reduce((a, b) => a + b) / list.length).round();
+  static int averagePercent(List<QuizAttempt> list) => list.isEmpty
+      ? 0
+      : (list.map((a) => a.percent).reduce((a, b) => a + b) / list.length)
+            .round();
 
-  static int bestPercent(List<QuizAttempt> list) =>
-      list.isEmpty ? 0 : list.map((a) => a.percent).reduce((a, b) => a > b ? a : b);
+  static int bestPercent(List<QuizAttempt> list) => list.isEmpty
+      ? 0
+      : list.map((a) => a.percent).reduce((a, b) => a > b ? a : b);
 
   /// Average score of the last 10 quizzes of any kind.
   int get readinessPercent => averagePercent(attempts.take(10).toList());
@@ -123,7 +146,9 @@ class AppState extends ChangeNotifier {
   int streakDays({DateTime? now}) {
     final today = _day(now ?? DateTime.now());
     final days = attempts.map((a) => _day(a.date)).toSet();
-    var cursor = days.contains(today) ? today : today.subtract(const Duration(days: 1));
+    var cursor = days.contains(today)
+        ? today
+        : today.subtract(const Duration(days: 1));
     var streak = 0;
     while (days.contains(cursor)) {
       streak++;
@@ -135,7 +160,9 @@ class AppState extends ChangeNotifier {
   /// Questions answered today across all quizzes.
   int questionsToday({DateTime? now}) {
     final today = _day(now ?? DateTime.now());
-    return attempts.where((a) => _day(a.date) == today).fold(0, (sum, a) => sum + a.answered);
+    return attempts
+        .where((a) => _day(a.date) == today)
+        .fold(0, (sum, a) => sum + a.answered);
   }
 
   /// Accuracy per topic across all attempts, weakest first.
@@ -150,8 +177,11 @@ class AppState extends ChangeNotifier {
         t[1] += r[1];
       });
     }
-    final stats = totals.entries.map((e) => TopicStat.fromKey(e.key, e.value[0], e.value[1])).toList()
-      ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
+    final stats =
+        totals.entries
+            .map((e) => TopicStat.fromKey(e.key, e.value[0], e.value[1]))
+            .toList()
+          ..sort((a, b) => a.accuracy.compareTo(b.accuracy));
     return stats;
   }
 
@@ -161,10 +191,27 @@ class AppState extends ChangeNotifier {
 /// "Today", "Yesterday", "3 days ago" or a date.
 String relativeDay(DateTime date, {DateTime? now}) {
   final n = now ?? DateTime.now();
-  final diff = DateTime(n.year, n.month, n.day).difference(DateTime(date.year, date.month, date.day)).inDays;
+  final diff = DateTime(
+    n.year,
+    n.month,
+    n.day,
+  ).difference(DateTime(date.year, date.month, date.day)).inDays;
   if (diff <= 0) return 'Today';
   if (diff == 1) return 'Yesterday';
   if (diff < 7) return '$diff days ago';
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   return '${date.day} ${months[date.month - 1]}';
 }

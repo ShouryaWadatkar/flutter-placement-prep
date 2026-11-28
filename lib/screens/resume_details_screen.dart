@@ -15,8 +15,12 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
   final _emailController = TextEditingController(text: 'vishal@example.com');
   final _phoneController = TextEditingController(text: '+91 98765 43210');
   final _locationController = TextEditingController(text: 'Bangalore, India');
-  final _linkedInController = TextEditingController(text: 'linkedin.com/in/vishalsingh');
-  final _gitHubController = TextEditingController(text: 'github.com/vishalsingh');
+  final _linkedInController = TextEditingController(
+    text: 'linkedin.com/in/vishalsingh',
+  );
+  final _gitHubController = TextEditingController(
+    text: 'github.com/vishalsingh',
+  );
   final _portfolioController = TextEditingController(text: 'vishalsingh.dev');
 
   @override
@@ -54,11 +58,18 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.textPrimary),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF1F1F1),
                       borderRadius: BorderRadius.circular(20),
@@ -80,7 +91,10 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
             // Form Fields List
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -169,23 +183,35 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const ResumePreviewScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const ResumePreviewScreen(),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'Save & Continue',
-                        style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                        style: GoogleFonts.inter(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
                     ],
                   ),
                 ),
@@ -229,7 +255,10 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
               Expanded(
                 child: TextField(
                   controller: controller,
-                  style: GoogleFonts.inter(fontSize: 14, color: AppColors.textPrimary),
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
                   decoration: const InputDecoration(
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(vertical: 14),

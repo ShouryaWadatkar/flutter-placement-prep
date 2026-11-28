@@ -34,7 +34,8 @@ class TestQuestionScreen extends StatefulWidget {
   State<TestQuestionScreen> createState() => _TestQuestionScreenState();
 }
 
-class _TestQuestionScreenState extends State<TestQuestionScreen> with QuizCountdown {
+class _TestQuestionScreenState extends State<TestQuestionScreen>
+    with QuizCountdown {
   List<AptitudeQuestion>? _questions;
   int _current = 0;
   final Map<int, int> _answers = {};
@@ -50,7 +51,8 @@ class _TestQuestionScreenState extends State<TestQuestionScreen> with QuizCountd
   }
 
   Future<void> _load() async {
-    final qs = widget.questions ??
+    final qs =
+        widget.questions ??
         await QuestionBank.instance.aptitude(
           category: widget.category,
           difficulty: widget.difficulty,
@@ -71,7 +73,10 @@ class _TestQuestionScreenState extends State<TestQuestionScreen> with QuizCountd
     for (var i = 0; i < qs.length; i++) {
       final ok = _answers[i] == qs[i].correct;
       if (ok) correct++;
-      final t = topics.putIfAbsent('${qs[i].category}: ${qs[i].topic}', () => [0, 0]);
+      final t = topics.putIfAbsent(
+        '${qs[i].category}: ${qs[i].topic}',
+        () => [0, 0],
+      );
       if (ok) t[0]++;
       t[1]++;
     }
@@ -90,7 +95,13 @@ class _TestQuestionScreenState extends State<TestQuestionScreen> with QuizCountd
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => TestResultScreen(attempt: attempt, questions: qs, answers: Map.of(_answers))),
+      MaterialPageRoute(
+        builder: (_) => TestResultScreen(
+          attempt: attempt,
+          questions: qs,
+          answers: Map.of(_answers),
+        ),
+      ),
     );
   }
 
@@ -100,19 +111,29 @@ class _TestQuestionScreenState extends State<TestQuestionScreen> with QuizCountd
       final go = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Submit test?', style: GoogleFonts.inter(fontWeight: FontWeight.w700)),
+          title: Text(
+            'Submit test?',
+            style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+          ),
           content: Text(
             [
-              if (unanswered > 0) '$unanswered question${unanswered == 1 ? '' : 's'} unanswered.',
+              if (unanswered > 0)
+                '$unanswered question${unanswered == 1 ? '' : 's'} unanswered.',
               if (_flagged.isNotEmpty) '${_flagged.length} marked for review.',
             ].join(' '),
             style: GoogleFonts.inter(),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep going')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Keep going'),
+            ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
               child: const Text('Submit'),
             ),
           ],
@@ -123,13 +144,21 @@ class _TestQuestionScreenState extends State<TestQuestionScreen> with QuizCountd
     await _submit();
   }
 
-  void _toggleFlag() => setState(() => _flagged.contains(_current) ? _flagged.remove(_current) : _flagged.add(_current));
+  void _toggleFlag() => setState(
+    () => _flagged.contains(_current)
+        ? _flagged.remove(_current)
+        : _flagged.add(_current),
+  );
 
   @override
   Widget build(BuildContext context) {
     final qs = _questions;
     if (qs == null) return const QuizLoading();
-    if (qs.isEmpty) return const QuizLoading(message: 'No questions available for this test yet.');
+    if (qs.isEmpty) {
+      return const QuizLoading(
+        message: 'No questions available for this test yet.',
+      );
+    }
 
     final q = qs[_current];
     final isLast = _current == qs.length - 1;
@@ -138,73 +167,132 @@ class _TestQuestionScreenState extends State<TestQuestionScreen> with QuizCountd
       timeText: timeText,
       current: _current,
       total: qs.length,
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            PillChip(label: q.topic),
-            const SizedBox(height: 12),
-            Text(q.text, style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.5)),
-          ]),
-        ),
-        const SizedBox(height: 16),
-        for (var i = 0; i < q.options.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: McqOption(
-              letter: String.fromCharCode(65 + i),
-              text: q.options[i],
-              state: _answers[_current] == i ? OptionState.selected : OptionState.normal,
-              onTap: () => setState(() => _answers[_current] = i),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PillChip(label: q.topic),
+                const SizedBox(height: 12),
+                Text(
+                  q.text,
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ),
           ),
-      ]),
-      bottom: Column(mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          Checkbox(
-            value: _flagged.contains(_current),
-            onChanged: (_) => _toggleFlag(),
-            activeColor: AppColors.primary,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-          ),
-          GestureDetector(
-            onTap: _toggleFlag,
-            child: Text('Mark for review', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
-          ),
-        ]),
-        const SizedBox(height: 4),
-        Row(children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: _current > 0 ? () => setState(() => _current--) : null,
-              icon: const Icon(Icons.chevron_left_rounded, size: 18),
-              label: Text('Previous', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600)),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textPrimary,
-                side: const BorderSide(color: AppColors.border),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+          const SizedBox(height: 16),
+          for (var i = 0; i < q.options.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: McqOption(
+                letter: String.fromCharCode(65 + i),
+                text: q.options[i],
+                state: _answers[_current] == i
+                    ? OptionState.selected
+                    : OptionState.normal,
+                onTap: () => setState(() => _answers[_current] = i),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: isLast ? _confirmSubmit : () => setState(() => _current++),
-              icon: Icon(isLast ? Icons.check_rounded : Icons.chevron_right_rounded, size: 18),
-              label: Text(isLast ? 'Submit' : 'Next', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600)),
-              iconAlignment: IconAlignment.end,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary, foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+        ],
+      ),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Checkbox(
+                value: _flagged.contains(_current),
+                onChanged: (_) => _toggleFlag(),
+                activeColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
-            ),
+              GestureDetector(
+                onTap: _toggleFlag,
+                child: Text(
+                  'Mark for review',
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ]),
-      ]),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _current > 0
+                      ? () => setState(() => _current--)
+                      : null,
+                  icon: const Icon(Icons.chevron_left_rounded, size: 18),
+                  label: Text(
+                    'Previous',
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.border),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: isLast
+                      ? _confirmSubmit
+                      : () => setState(() => _current++),
+                  icon: Icon(
+                    isLast ? Icons.check_rounded : Icons.chevron_right_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    isLast ? 'Submit' : 'Next',
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  iconAlignment: IconAlignment.end,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -38,11 +38,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _passwordError = Validators.password(_password.text);
       _confirmError = Validators.confirm(_confirm.text, _password.text);
     });
-    if ([_nameError, _emailError, _passwordError, _confirmError].any((e) => e != null)) return;
+    if ([
+      _nameError,
+      _emailError,
+      _passwordError,
+      _confirmError,
+    ].any((e) => e != null)) {
+      return;
+    }
     setState(() => _busy = true);
     await context.read<AppState>().signUp(name: _name.text, email: _email.text);
     if (!mounted) return;
-    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const ProfileSetupScreen()), (_) => false);
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
+      (_) => false,
+    );
   }
 
   @override
@@ -52,47 +63,117 @@ class _SignUpScreenState extends State<SignUpScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SizedBox(height: 20),
-            Row(children: [
-              GestureDetector(
-                onTap: () => Navigator.maybePop(context),
-                child: Container(
-                  width: 36, height: 36,
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
-                  child: const Icon(Icons.arrow_back_rounded, size: 18, color: AppColors.textPrimary),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.maybePop(context),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 18,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Center(child: const AppLogoIcon(size: 52)),
+              const SizedBox(height: 20),
+              Text(
+                'Create your account',
+                style: GoogleFonts.inter(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
                 ),
               ),
-            ]),
-            const SizedBox(height: 20),
-            Center(child: const AppLogoIcon(size: 52)),
-            const SizedBox(height: 20),
-            Text('Create your account', style: GoogleFonts.inter(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-            const SizedBox(height: 6),
-            Text('Start preparing for your placement journey.', style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
-            const SizedBox(height: 28),
-            AppTextField(label: 'Full Name', hint: 'Alex Johnson', controller: _name, errorText: _nameError),
-            const SizedBox(height: 16),
-            AppTextField(label: 'Email Address', hint: 'alex@university.edu', keyboardType: TextInputType.emailAddress,
-                controller: _email, errorText: _emailError),
-            const SizedBox(height: 16),
-            AppTextField(label: 'Password', hint: 'Create password (min. 8 characters)', obscure: true,
-                controller: _password, errorText: _passwordError),
-            const SizedBox(height: 16),
-            AppTextField(label: 'Confirm Password', hint: 'Re-enter password', obscure: true,
-                controller: _confirm, errorText: _confirmError),
-            const SizedBox(height: 24),
-            PrimaryButton(label: 'Create Account', loading: _busy, onTap: _create),
-            const SizedBox(height: 32),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text("Already have an account? ", style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
-              GestureDetector(
-                onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
-                child: Text('Log In', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              const SizedBox(height: 6),
+              Text(
+                'Start preparing for your placement journey.',
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
               ),
-            ]),
-            const SizedBox(height: 24),
-          ]),
+              const SizedBox(height: 28),
+              AppTextField(
+                label: 'Full Name',
+                hint: 'Alex Johnson',
+                controller: _name,
+                errorText: _nameError,
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Email Address',
+                hint: 'alex@university.edu',
+                keyboardType: TextInputType.emailAddress,
+                controller: _email,
+                errorText: _emailError,
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Password',
+                hint: 'Create password (min. 8 characters)',
+                obscure: true,
+                controller: _password,
+                errorText: _passwordError,
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: 'Confirm Password',
+                hint: 'Re-enter password',
+                obscure: true,
+                controller: _confirm,
+                errorText: _confirmError,
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(
+                label: 'Create Account',
+                loading: _busy,
+                onTap: _create,
+              ),
+              const SizedBox(height: 32),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Already have an account? ",
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    ),
+                    child: Text(
+                      'Log In',
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

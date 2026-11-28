@@ -14,8 +14,10 @@ Future<AppState> freshState([Map<String, Object> prefs = const {}]) async {
   return AppState.load();
 }
 
-Widget wrap(AppState state, Widget child) =>
-    ChangeNotifierProvider.value(value: state, child: MaterialApp(home: child));
+Widget wrap(AppState state, Widget child) => ChangeNotifierProvider.value(
+  value: state,
+  child: MaterialApp(home: child),
+);
 
 void main() {
   // Fonts are fetched over the network at runtime; tests use the fallback font.
@@ -23,13 +25,20 @@ void main() {
 
   testWidgets('first launch goes from splash to onboarding', (tester) async {
     final state = await freshState();
-    await tester.pumpWidget(ChangeNotifierProvider.value(value: state, child: const PlacementPrepApp()));
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: const PlacementPrepApp(),
+      ),
+    );
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.text('Get Started'), findsOneWidget);
   });
 
-  testWidgets('login shows errors for bad input and signs in with good input', (tester) async {
+  testWidgets('login shows errors for bad input and signs in with good input', (
+    tester,
+  ) async {
     final state = await freshState();
     await tester.pumpWidget(wrap(state, const LoginScreen()));
 
@@ -39,7 +48,10 @@ void main() {
     expect(find.text('Password must be at least 8 characters'), findsOneWidget);
     expect(state.isLoggedIn, isFalse);
 
-    await tester.enterText(find.byType(TextField).at(0), 'asha.rao@college.edu');
+    await tester.enterText(
+      find.byType(TextField).at(0),
+      'asha.rao@college.edu',
+    );
     await tester.enterText(find.byType(TextField).at(1), 'password123');
     await tester.tap(find.text('Log In'));
     await tester.pump();
@@ -47,21 +59,41 @@ void main() {
     expect(state.profile!.name, 'Asha Rao');
   });
 
-  testWidgets('coding quiz checks answers and saves the attempt', (tester) async {
+  testWidgets('coding quiz checks answers and saves the attempt', (
+    tester,
+  ) async {
     final state = await freshState();
     await state.logIn('a@x.com');
     const questions = [
       CodingQuestion(
-        mode: CodingMode.outputPrediction, language: 'Python', difficulty: 'Easy',
-        prompt: 'What is printed?', code: 'print(1 + 1)', options: ['1', '2', '3', '11'], correct: 1,
+        mode: CodingMode.outputPrediction,
+        language: 'Python',
+        difficulty: 'Easy',
+        prompt: 'What is printed?',
+        code: 'print(1 + 1)',
+        options: ['1', '2', '3', '11'],
+        correct: 1,
         explanation: 'One plus one.',
       ),
       CodingQuestion(
-        mode: CodingMode.outputPrediction, language: 'Python', difficulty: 'Easy',
-        prompt: 'What is printed?', code: 'print(2 * 3)', options: ['5', '6', '8', '23'], correct: 1,
+        mode: CodingMode.outputPrediction,
+        language: 'Python',
+        difficulty: 'Easy',
+        prompt: 'What is printed?',
+        code: 'print(2 * 3)',
+        options: ['5', '6', '8', '23'],
+        correct: 1,
       ),
     ];
-    await tester.pumpWidget(wrap(state, const CodingQuizScreen(mode: CodingMode.outputPrediction, questions: questions)));
+    await tester.pumpWidget(
+      wrap(
+        state,
+        const CodingQuizScreen(
+          mode: CodingMode.outputPrediction,
+          questions: questions,
+        ),
+      ),
+    );
     await tester.pump();
 
     expect(find.text('Question 1 of 2'), findsOneWidget);

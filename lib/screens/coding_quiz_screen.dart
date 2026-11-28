@@ -36,7 +36,8 @@ class CodingQuizScreen extends StatefulWidget {
   State<CodingQuizScreen> createState() => _CodingQuizScreenState();
 }
 
-class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown {
+class _CodingQuizScreenState extends State<CodingQuizScreen>
+    with QuizCountdown {
   List<CodingQuestion>? _questions;
   int _current = 0;
   int _correct = 0;
@@ -54,7 +55,8 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
   }
 
   Future<void> _load() async {
-    final qs = widget.questions ??
+    final qs =
+        widget.questions ??
         await QuestionBank.instance.coding(
           mode: widget.mode,
           language: widget.language,
@@ -94,7 +96,9 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
   bool get _canSubmit => _q.isArrange || _selected != null;
 
   void _check() {
-    final ok = _q.isArrange ? _listEquals(_order, _q.blocks) : _selected == _q.correct;
+    final ok = _q.isArrange
+        ? _listEquals(_order, _q.blocks)
+        : _selected == _q.correct;
     setState(() {
       _checked = true;
       _lastCorrect = ok;
@@ -126,7 +130,9 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
       answered: _answered,
       seconds: secondsUsed,
       date: DateTime.now(),
-      topics: {'Coding: ${widget.mode.label}': [_correct, total]},
+      topics: {
+        'Coding: ${widget.mode.label}': [_correct, total],
+      },
     );
     await context.read<AppState>().addAttempt(attempt);
     if (!mounted) return;
@@ -153,26 +159,42 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
   Widget build(BuildContext context) {
     final qs = _questions;
     if (qs == null) return const QuizLoading();
-    if (qs.isEmpty) return const QuizLoading(message: 'No questions available for this mode yet.');
+    if (qs.isEmpty) {
+      return const QuizLoading(
+        message: 'No questions available for this mode yet.',
+      );
+    }
 
     return QuizScaffold(
       title: widget.mode.label,
       timeText: timeText,
       current: _current,
       total: qs.length,
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(_q.prompt, style: GoogleFonts.inter(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-        const SizedBox(height: 16),
-        if (_q.isArrange) ..._arrangeBody() else ..._mcqBody(),
-        if (_checked) ...[
-          const SizedBox(height: 12),
-          ExplanationCard(correct: _lastCorrect, text: _q.explanation),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _q.prompt,
+            style: GoogleFonts.inter(
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (_q.isArrange) ..._arrangeBody() else ..._mcqBody(),
+          if (_checked) ...[
+            const SizedBox(height: 12),
+            ExplanationCard(correct: _lastCorrect, text: _q.explanation),
+          ],
         ],
-      ]),
+      ),
       bottom: SizedBox(
         width: double.infinity,
         child: PrimaryButton(
-          label: !_checked ? 'Submit Answer' : (_current < qs.length - 1 ? 'Next Question' : 'See Result'),
+          label: !_checked
+              ? 'Submit Answer'
+              : (_current < qs.length - 1 ? 'Next Question' : 'See Result'),
           icon: _checked ? Icons.arrow_forward_rounded : null,
           onTap: !_canSubmit ? null : (_checked ? _next : _check),
         ),
@@ -204,7 +226,9 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
   }
 
   OptionState _optionState(int i) {
-    if (!_checked) return _selected == i ? OptionState.selected : OptionState.normal;
+    if (!_checked) {
+      return _selected == i ? OptionState.selected : OptionState.normal;
+    }
     if (i == _q.correct) return OptionState.correct;
     if (i == _selected) return OptionState.wrong;
     return OptionState.normal;
@@ -212,16 +236,27 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
 
   List<Widget> _arrangeBody() {
     return [
-      Row(children: [
-        const Icon(Icons.touch_app_outlined, size: 16, color: AppColors.textSecondary),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            _checked ? 'Correct order shown below' : 'Long-press and drag a block to move it',
-            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary),
+      Row(
+        children: [
+          const Icon(
+            Icons.touch_app_outlined,
+            size: 16,
+            color: AppColors.textSecondary,
           ),
-        ),
-      ]),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              _checked
+                  ? 'Correct order shown below'
+                  : 'Long-press and drag a block to move it',
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
       const SizedBox(height: 14),
       if (!_checked)
         ReorderableListView.builder(
@@ -235,10 +270,18 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
           itemBuilder: (context, i) => ReorderableDelayedDragStartListener(
             key: ValueKey('${_q.blocks.indexOf(_order[i])}-${_order[i]}'),
             index: i,
-            child: _CodeTile(number: i + 1, code: _order[i], trailing: ReorderableDragStartListener(
-              index: i,
-              child: const Icon(Icons.drag_indicator_rounded, color: AppColors.textMuted, size: 22),
-            )),
+            child: _CodeTile(
+              number: i + 1,
+              code: _order[i],
+              trailing: ReorderableDragStartListener(
+                index: i,
+                child: const Icon(
+                  Icons.drag_indicator_rounded,
+                  color: AppColors.textMuted,
+                  size: 22,
+                ),
+              ),
+            ),
           ),
         )
       else
@@ -246,7 +289,9 @@ class _CodingQuizScreenState extends State<CodingQuizScreen> with QuizCountdown 
           _CodeTile(
             number: i + 1,
             code: _q.blocks[i],
-            highlight: _order[i] == _q.blocks[i] ? AppColors.success : AppColors.error,
+            highlight: _order[i] == _q.blocks[i]
+                ? AppColors.success
+                : AppColors.error,
           ),
     ];
   }
@@ -257,7 +302,12 @@ class _CodeTile extends StatelessWidget {
   final String code;
   final Widget? trailing;
   final Color? highlight;
-  const _CodeTile({required this.number, required this.code, this.trailing, this.highlight});
+  const _CodeTile({
+    required this.number,
+    required this.code,
+    this.trailing,
+    this.highlight,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -267,19 +317,44 @@ class _CodeTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: highlight ?? AppColors.border, width: highlight == null ? 1 : 1.5),
-      ),
-      child: Row(children: [
-        Container(
-          width: 28, height: 28,
-          decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(8)),
-          alignment: Alignment.center,
-          child: Text('$number', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        border: Border.all(
+          color: highlight ?? AppColors.border,
+          width: highlight == null ? 1 : 1.5,
         ),
-        const SizedBox(width: 14),
-        Expanded(child: Text(code, style: GoogleFonts.robotoMono(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
-        ?trailing,
-      ]),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceVariant,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '$number',
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              code,
+              style: GoogleFonts.robotoMono(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
     );
   }
 }
