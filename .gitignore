@@ -46,3 +46,6 @@ app.*.map.json
 /android/build/
 .gradle/
 /android/.gradle/
+
+# Firebase CLI cache
+.firebase/

@@ -73,6 +73,7 @@ The app uses the Firebase project `placement-prep-2d9f6`. The connection files a
 - **Security rules:** `firestore.rules`. Students only see their own data, staff need an admin's approval, and everyone needs a verified email. Deploy changes with `firebase deploy --only firestore:rules`.
 - **The first admin:** nobody can approve staff until an admin exists. Sign up through STAFF PORTAL as Admin and verify your email. Then, in the Firebase console, open Firestore → `users` → your document, set `role` to `admin` and delete `requestedRole`. After that, approve other staff in the app under **Users → Staff requests**.
 - **Google sign-in:** enable the Google provider in Firebase console → Authentication → Sign-in method. A release build for Android also needs its signing SHA-1 added to the Firebase Android app.
+- **Web link:** https://placement-prep-2d9f6.web.app. To update it, run `flutter build web --release -O2` then `firebase deploy --only hosting`. Keep `-O2`: the default optimisation level (4) strips out Firebase's web setup, and the site falls back to device-only mode.
 - **Device-only mode:** if Firebase can't start (for example in tests), the app keeps working with data saved on the phone, a demo campus of 36 students, and staff access codes from `lib/core/config.dart`.
 
 ## Limitations
