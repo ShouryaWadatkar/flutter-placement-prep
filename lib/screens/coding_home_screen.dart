@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
+import 'main_shell.dart';
 import '../core/widgets.dart';
-import 'progress_history_screen.dart';
-import '../models/user_data.dart';
+import 'coding_progress_screen.dart';
 import 'coding_practice_setup_screen.dart';
 
 class CodingHomeScreen extends StatelessWidget {
@@ -23,7 +23,7 @@ class CodingHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Navigator.maybePop(context),
+                    onTap: () => MainShell.backOrHome(context),
                     child: Container(
                       width: 36,
                       height: 36,
@@ -192,8 +192,7 @@ class CodingHomeScreen extends StatelessWidget {
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                        const ProgressHistoryScreen(kind: AttemptKind.coding),
+                    builder: (_) => const CodingProgressScreen(),
                   ),
                 ),
               ),

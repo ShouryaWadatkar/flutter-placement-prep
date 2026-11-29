@@ -50,6 +50,8 @@ enum CodingMode {
 }
 
 class CodingQuestion {
+  final String id;
+  final String topic;
   final CodingMode mode;
   final String language;
   final String difficulty;
@@ -63,6 +65,8 @@ class CodingQuestion {
   final String explanation;
 
   const CodingQuestion({
+    this.id = '',
+    this.topic = 'General',
     required this.mode,
     required this.language,
     required this.difficulty,
@@ -77,6 +81,8 @@ class CodingQuestion {
   bool get isArrange => mode == CodingMode.arrangeCode;
 
   factory CodingQuestion.fromJson(Map<String, dynamic> j) => CodingQuestion(
+    id: (j['id'] as String?) ?? '',
+    topic: (j['topic'] as String?) ?? 'General',
     mode: CodingMode.fromKey(j['mode'] as String),
     language: j['language'] as String,
     difficulty: j['difficulty'] as String,
@@ -87,4 +93,25 @@ class CodingQuestion {
     blocks: List<String>.from((j['blocks'] as List?) ?? const []),
     explanation: (j['explanation'] as String?) ?? '',
   );
+}
+
+/// What the student did on one coding question, for the result and review.
+class CodingAnswer {
+  final CodingQuestion question;
+
+  /// Chosen option index (MCQ modes), or null if unanswered.
+  final int? selected;
+
+  /// Submitted order (Arrange the Code), or null if unanswered.
+  final List<String>? order;
+  final bool correct;
+
+  const CodingAnswer({
+    required this.question,
+    this.selected,
+    this.order,
+    required this.correct,
+  });
+
+  bool get answered => selected != null || order != null;
 }

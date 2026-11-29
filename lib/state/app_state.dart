@@ -113,6 +113,18 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  // ─── Remembered quiz settings ────────────────────────────────────────────
+
+  /// Last options picked on a setup screen ("coding" or "test"), so the next
+  /// quiz can start with one tap.
+  Map<String, String> lastSettings(String key) {
+    final raw = _prefs.getString('settings:$key');
+    return raw == null ? {} : Map<String, String>.from(jsonDecode(raw) as Map);
+  }
+
+  Future<void> saveSettings(String key, Map<String, String> values) =>
+      _prefs.setString('settings:$key', jsonEncode(values));
+
   // ─── Quiz history ────────────────────────────────────────────────────────
 
   Future<void> addAttempt(QuizAttempt attempt) async {

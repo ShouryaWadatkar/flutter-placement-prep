@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../models/questions.dart';
+import '../state/app_state.dart';
+import 'package:provider/provider.dart';
 import 'coding_quiz_screen.dart';
 
 class CodingPracticeSetupScreen extends StatefulWidget {
@@ -37,9 +39,24 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
   void initState() {
     super.initState();
     _selectedMode = widget.initialMode;
+    final last = context.read<AppState>().lastSettings('coding');
+    String pick(String? v, List<String> allowed, String fallback) =>
+        allowed.contains(v) ? v! : fallback;
+    _selectedLanguage = pick(last['language'], _languages, _selectedLanguage);
+    _selectedDifficulty = pick(
+      last['difficulty'],
+      _difficulties,
+      _selectedDifficulty,
+    );
+    _selectedTime = pick(last['time'], _times, _selectedTime);
   }
 
   void _startQuiz() {
+    context.read<AppState>().saveSettings('coding', {
+      'language': _selectedLanguage,
+      'difficulty': _selectedDifficulty,
+      'time': _selectedTime,
+    });
     Navigator.push(
       context,
       MaterialPageRoute(

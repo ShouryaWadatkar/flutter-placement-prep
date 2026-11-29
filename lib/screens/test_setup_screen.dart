@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
 import 'test_question_screen.dart';
+import '../state/app_state.dart';
+import 'package:provider/provider.dart';
 
 class TestSetupScreen extends StatefulWidget {
   final String? category;
@@ -15,6 +17,36 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
   String _difficulty = 'Easy';
   int _questions = 20;
   int _timeLimit = 20;
+
+  @override
+  void initState() {
+    super.initState();
+    final last = context.read<AppState>().lastSettings('test');
+    if (['Easy', 'Medium', 'Hard'].contains(last['difficulty'])) {
+      _difficulty = last['difficulty']!;
+    }
+    _questions = int.tryParse(last['questions'] ?? '') ?? _questions;
+    _timeLimit = int.tryParse(last['time'] ?? '') ?? _timeLimit;
+  }
+
+  void _start() {
+    context.read<AppState>().saveSettings('test', {
+      'difficulty': _difficulty,
+      'questions': '$_questions',
+      'time': '$_timeLimit',
+    });
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TestQuestionScreen(
+          category: widget.category,
+          difficulty: _difficulty,
+          totalQuestions: _questions,
+          timeMinutes: _timeLimit,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -231,20 +263,7 @@ class _TestSetupScreenState extends State<TestSetupScreen> {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: PrimaryButton(
-                label: 'Start Test →',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => TestQuestionScreen(
-                      category: widget.category,
-                      difficulty: _difficulty,
-                      totalQuestions: _questions,
-                      timeMinutes: _timeLimit,
-                    ),
-                  ),
-                ),
-              ),
+              child: PrimaryButton(label: 'Start Test →', onTap: _start),
             ),
           ],
         ),

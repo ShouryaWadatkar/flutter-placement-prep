@@ -114,7 +114,8 @@ void main() {
 
     await tester.tap(find.text('See Result'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('Quiz Complete'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget); // accuracy ring
     expect(state.attempts.single.correct, 1);
     expect(state.attempts.single.total, 2);
   });

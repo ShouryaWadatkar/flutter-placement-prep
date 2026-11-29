@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import 'home_screen.dart';
@@ -13,9 +14,23 @@ class MainShell extends StatefulWidget {
 
   @override
   State<MainShell> createState() => _MainShellState();
+
+  /// Back arrow on a tab's first screen: pop if possible, otherwise go to Home.
+  static void backOrHome(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      context.findAncestorStateOfType<_MainShellState>()?._select(0);
+    }
+  }
 }
 
 class _MainShellState extends State<MainShell> {
+  void _select(int i) {
+    if (i != _currentIndex) HapticFeedback.selectionClick();
+    setState(() => _currentIndex = i);
+  }
+
   late int _currentIndex;
 
   final _screens = const [
@@ -36,10 +51,7 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: _BottomNav(
-        current: _currentIndex,
-        onTap: (i) => setState(() => _currentIndex = i),
-      ),
+      bottomNavigationBar: _BottomNav(current: _currentIndex, onTap: _select),
     );
   }
 }

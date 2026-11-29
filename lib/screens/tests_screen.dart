@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
+import 'main_shell.dart';
 import '../core/widgets.dart';
 import '../data/question_bank.dart';
 import '../state/app_state.dart';
@@ -76,7 +77,7 @@ class _TestsScreenState extends State<TestsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         GestureDetector(
-                          onTap: () => Navigator.maybePop(context),
+                          onTap: () => MainShell.backOrHome(context),
                           child: Container(
                             width: 36,
                             height: 36,
