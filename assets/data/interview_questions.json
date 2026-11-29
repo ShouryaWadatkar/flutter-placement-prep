@@ -1,0 +1,876 @@
+[
+ {
+  "id": "int-001",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "What is the difference between a class and an object?",
+  "keyPoints": [
+   [
+    "blueprint",
+    "template"
+   ],
+   [
+    "instance"
+   ],
+   [
+    "attribute",
+    "propert",
+    "field",
+    "state"
+   ],
+   [
+    "method",
+    "behaviour",
+    "behavior",
+    "function"
+   ]
+  ],
+  "modelAnswer": "A class is a blueprint that defines attributes and methods. An object is an instance of that class, with its own state, created from the blueprint."
+ },
+ {
+  "id": "int-002",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "Explain inheritance in object-oriented programming.",
+  "keyPoints": [
+   [
+    "parent",
+    "base class",
+    "superclass"
+   ],
+   [
+    "child",
+    "derived",
+    "subclass"
+   ],
+   [
+    "reuse"
+   ],
+   [
+    "override",
+    "extend"
+   ]
+  ],
+  "modelAnswer": "Inheritance lets a child class reuse the fields and methods of a parent class, and extend or override them. It avoids duplicate code and models an is-a relationship."
+ },
+ {
+  "id": "int-003",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "What is the difference between a stack and a queue?",
+  "keyPoints": [
+   [
+    "lifo",
+    "last in"
+   ],
+   [
+    "fifo",
+    "first in"
+   ],
+   [
+    "push",
+    "pop"
+   ],
+   [
+    "enqueue",
+    "dequeue"
+   ]
+  ],
+  "modelAnswer": "A stack is LIFO: the last item pushed is the first popped. A queue is FIFO: items are enqueued at the back and dequeued from the front."
+ },
+ {
+  "id": "int-004",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "How does a hash map work?",
+  "keyPoints": [
+   [
+    "hash function",
+    "hashing",
+    "hash code"
+   ],
+   [
+    "bucket",
+    "array",
+    "index"
+   ],
+   [
+    "collision"
+   ],
+   [
+    "o(1)",
+    "constant time"
+   ]
+  ],
+  "modelAnswer": "A hash map runs the key through a hash function to get an index into an array of buckets. Collisions are handled with chaining or probing. Lookups are O(1) on average."
+ },
+ {
+  "id": "int-005",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "What is the time complexity of binary search, and why?",
+  "keyPoints": [
+   [
+    "log n",
+    "logarithmic",
+    "o(log"
+   ],
+   [
+    "half",
+    "halves",
+    "divide"
+   ],
+   [
+    "sorted"
+   ]
+  ],
+  "modelAnswer": "Binary search is O(log n): each comparison halves the remaining search space. It only works on sorted data."
+ },
+ {
+  "id": "int-006",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "What is a deadlock, and how can it be prevented?",
+  "keyPoints": [
+   [
+    "wait",
+    "waiting"
+   ],
+   [
+    "resource",
+    "lock"
+   ],
+   [
+    "circular",
+    "cycle"
+   ],
+   [
+    "order",
+    "timeout",
+    "avoid"
+   ]
+  ],
+  "modelAnswer": "A deadlock is when processes wait forever for resources held by each other in a circular chain. Prevent it by acquiring locks in a fixed order, using timeouts, or not holding one resource while waiting for another."
+ },
+ {
+  "id": "int-007",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "Explain the difference between SQL and NoSQL databases.",
+  "keyPoints": [
+   [
+    "table",
+    "relational",
+    "schema"
+   ],
+   [
+    "document",
+    "key-value",
+    "flexible"
+   ],
+   [
+    "join"
+   ],
+   [
+    "scale",
+    "horizontal"
+   ]
+  ],
+  "modelAnswer": "SQL databases are relational, store data in tables with a fixed schema and support joins. NoSQL databases use documents, key-value pairs or graphs with flexible schemas and usually scale horizontally more easily."
+ },
+ {
+  "id": "int-008",
+  "role": "Software Engineer",
+  "format": "technical",
+  "question": "What happens when you type a URL into a browser and press Enter?",
+  "keyPoints": [
+   [
+    "dns"
+   ],
+   [
+    "tcp",
+    "connection",
+    "handshake"
+   ],
+   [
+    "http",
+    "request"
+   ],
+   [
+    "render",
+    "html",
+    "response"
+   ]
+  ],
+  "modelAnswer": "The browser resolves the domain with DNS, opens a TCP (and TLS) connection, sends an HTTP request, receives the HTML response, then parses and renders the page, fetching CSS, JS and images."
+ },
+ {
+  "id": "int-009",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "What is the difference between let, const and var in JavaScript?",
+  "keyPoints": [
+   [
+    "block scope",
+    "block-scoped",
+    "block"
+   ],
+   [
+    "function scope",
+    "function-scoped"
+   ],
+   [
+    "reassign",
+    "cannot be reassigned",
+    "constant"
+   ],
+   [
+    "hoist"
+   ]
+  ],
+  "modelAnswer": "var is function-scoped and hoisted. let and const are block-scoped; const cannot be reassigned. Prefer const, then let, and avoid var."
+ },
+ {
+  "id": "int-010",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "Explain the CSS box model.",
+  "keyPoints": [
+   [
+    "content"
+   ],
+   [
+    "padding"
+   ],
+   [
+    "border"
+   ],
+   [
+    "margin"
+   ]
+  ],
+  "modelAnswer": "Every element is a box: content, then padding, then border, then margin. box-sizing: border-box makes width include padding and border."
+ },
+ {
+  "id": "int-011",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "What is the virtual DOM?",
+  "keyPoints": [
+   [
+    "copy",
+    "representation",
+    "in-memory",
+    "in memory"
+   ],
+   [
+    "diff",
+    "compare"
+   ],
+   [
+    "update",
+    "re-render",
+    "rerender"
+   ],
+   [
+    "performance",
+    "fast",
+    "efficient"
+   ]
+  ],
+  "modelAnswer": "The virtual DOM is an in-memory representation of the UI. On a change the framework builds a new tree, diffs it with the old one, and updates only the changed parts of the real DOM, which is more efficient."
+ },
+ {
+  "id": "int-012",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "How would you make a website responsive?",
+  "keyPoints": [
+   [
+    "media quer"
+   ],
+   [
+    "flex",
+    "grid"
+   ],
+   [
+    "relative",
+    "percent",
+    "%",
+    "rem",
+    "em",
+    "vw"
+   ],
+   [
+    "mobile first",
+    "mobile-first",
+    "viewport"
+   ]
+  ],
+  "modelAnswer": "Use a viewport meta tag, flexible layouts with flexbox or grid, relative units like rem and %, and media queries, ideally designing mobile-first."
+ },
+ {
+  "id": "int-013",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "What is the difference between == and === in JavaScript?",
+  "keyPoints": [
+   [
+    "type"
+   ],
+   [
+    "coercion",
+    "convert"
+   ],
+   [
+    "strict"
+   ]
+  ],
+  "modelAnswer": "== compares after type coercion, so '5' == 5 is true. === is strict equality and also compares the type, so '5' === 5 is false."
+ },
+ {
+  "id": "int-014",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "What are promises and async/await?",
+  "keyPoints": [
+   [
+    "asynchronous",
+    "async"
+   ],
+   [
+    "resolve",
+    "reject",
+    "pending"
+   ],
+   [
+    "then",
+    "catch"
+   ],
+   [
+    "await"
+   ]
+  ],
+  "modelAnswer": "A promise represents a value that will be available later: pending, then resolved or rejected. You handle it with then/catch, or write async functions and await promises so asynchronous code reads like synchronous code."
+ },
+ {
+  "id": "int-015",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "How do you improve the loading speed of a web page?",
+  "keyPoints": [
+   [
+    "compress",
+    "minify",
+    "minif"
+   ],
+   [
+    "lazy"
+   ],
+   [
+    "cache",
+    "caching",
+    "cdn"
+   ],
+   [
+    "image",
+    "bundle",
+    "split"
+   ]
+  ],
+  "modelAnswer": "Minify and compress assets, optimise and lazy-load images, split bundles, cache with HTTP headers and a CDN, and reduce render-blocking scripts."
+ },
+ {
+  "id": "int-016",
+  "role": "Frontend Dev",
+  "format": "technical",
+  "question": "What is event bubbling?",
+  "keyPoints": [
+   [
+    "parent",
+    "ancestor",
+    "up the"
+   ],
+   [
+    "child",
+    "target"
+   ],
+   [
+    "stoppropagation",
+    "stop propagation"
+   ],
+   [
+    "delegation"
+   ]
+  ],
+  "modelAnswer": "When an event fires on an element it bubbles up through its ancestors. You can stop it with stopPropagation, and use it for event delegation by listening on a parent."
+ },
+ {
+  "id": "int-017",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "What is the difference between WHERE and HAVING in SQL?",
+  "keyPoints": [
+   [
+    "filter"
+   ],
+   [
+    "before",
+    "rows"
+   ],
+   [
+    "after",
+    "group"
+   ],
+   [
+    "aggregate",
+    "count",
+    "sum"
+   ]
+  ],
+  "modelAnswer": "WHERE filters rows before grouping. HAVING filters groups after GROUP BY, so it can use aggregates like COUNT or SUM."
+ },
+ {
+  "id": "int-018",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "Explain the different types of SQL joins.",
+  "keyPoints": [
+   [
+    "inner"
+   ],
+   [
+    "left"
+   ],
+   [
+    "right"
+   ],
+   [
+    "full",
+    "outer"
+   ]
+  ],
+  "modelAnswer": "An INNER JOIN returns matching rows. LEFT JOIN keeps all left rows, RIGHT JOIN all right rows, and FULL OUTER JOIN all rows from both, with NULLs where there is no match."
+ },
+ {
+  "id": "int-019",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "How do you handle missing values in a dataset?",
+  "keyPoints": [
+   [
+    "remove",
+    "drop",
+    "delete"
+   ],
+   [
+    "impute",
+    "fill",
+    "replace"
+   ],
+   [
+    "mean",
+    "median",
+    "mode"
+   ],
+   [
+    "why",
+    "pattern",
+    "random",
+    "cause"
+   ]
+  ],
+  "modelAnswer": "First understand why values are missing. Then drop rows or columns if few are missing, or impute with the mean, median, mode or a model, and document the choice."
+ },
+ {
+  "id": "int-020",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "What is the difference between mean and median, and when do you use each?",
+  "keyPoints": [
+   [
+    "average"
+   ],
+   [
+    "middle"
+   ],
+   [
+    "outlier",
+    "skew"
+   ]
+  ],
+  "modelAnswer": "The mean is the average; the median is the middle value. Use the median when data is skewed or has outliers, because the mean is pulled by extreme values."
+ },
+ {
+  "id": "int-021",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "What is correlation, and does it imply causation?",
+  "keyPoints": [
+   [
+    "relationship",
+    "relation",
+    "related"
+   ],
+   [
+    "-1",
+    "minus one",
+    "1",
+    "strength",
+    "direction"
+   ],
+   [
+    "not imply",
+    "does not",
+    "doesn't",
+    "causation"
+   ]
+  ],
+  "modelAnswer": "Correlation measures the strength and direction of a linear relationship, from -1 to 1. It does not imply causation: a third variable or coincidence can explain it."
+ },
+ {
+  "id": "int-022",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "How would you present your analysis to non-technical stakeholders?",
+  "keyPoints": [
+   [
+    "simple",
+    "plain",
+    "jargon"
+   ],
+   [
+    "chart",
+    "visual",
+    "graph",
+    "dashboard"
+   ],
+   [
+    "insight",
+    "recommend",
+    "action"
+   ],
+   [
+    "story",
+    "audience",
+    "business"
+   ]
+  ],
+  "modelAnswer": "Lead with the business question and key insight, use simple language and clear charts, and end with a recommendation or next action tailored to the audience."
+ },
+ {
+  "id": "int-023",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "What is a primary key and a foreign key?",
+  "keyPoints": [
+   [
+    "unique"
+   ],
+   [
+    "null"
+   ],
+   [
+    "reference",
+    "refers",
+    "link"
+   ],
+   [
+    "another table",
+    "other table"
+   ]
+  ],
+  "modelAnswer": "A primary key uniquely identifies each row and cannot be NULL. A foreign key references the primary key of another table to link related rows."
+ },
+ {
+  "id": "int-024",
+  "role": "Data Analyst",
+  "format": "technical",
+  "question": "What is an outlier and how would you detect one?",
+  "keyPoints": [
+   [
+    "unusual",
+    "far",
+    "extreme",
+    "different"
+   ],
+   [
+    "iqr",
+    "interquartile",
+    "z-score",
+    "z score",
+    "standard deviation"
+   ],
+   [
+    "box plot",
+    "boxplot",
+    "plot",
+    "visual"
+   ]
+  ],
+  "modelAnswer": "An outlier is a value far from the rest. Detect it with a box plot, the IQR rule (beyond 1.5 × IQR) or z-scores, then decide whether it is an error or a real event."
+ },
+ {
+  "id": "int-025",
+  "role": "Any",
+  "format": "hr",
+  "question": "Tell me about yourself.",
+  "keyPoints": [
+   [
+    "study",
+    "student",
+    "degree",
+    "college",
+    "b.tech",
+    "graduat"
+   ],
+   [
+    "project",
+    "intern",
+    "experience"
+   ],
+   [
+    "skill"
+   ],
+   [
+    "goal",
+    "role",
+    "interested",
+    "looking"
+   ]
+  ],
+  "modelAnswer": "Briefly cover your education, one or two projects or internships with results, your key skills, and why you want this role."
+ },
+ {
+  "id": "int-026",
+  "role": "Any",
+  "format": "hr",
+  "question": "What are your strengths?",
+  "keyPoints": [
+   [
+    "strength",
+    "good at"
+   ],
+   [
+    "example",
+    "for instance",
+    "when i",
+    "project"
+   ],
+   [
+    "team",
+    "learn",
+    "problem"
+   ]
+  ],
+  "modelAnswer": "Name two or three strengths relevant to the role and back each with a short example of when it made a difference."
+ },
+ {
+  "id": "int-027",
+  "role": "Any",
+  "format": "hr",
+  "question": "What is your biggest weakness?",
+  "keyPoints": [
+   [
+    "weakness"
+   ],
+   [
+    "improv",
+    "working on",
+    "learn"
+   ],
+   [
+    "example",
+    "now i",
+    "started"
+   ]
+  ],
+  "modelAnswer": "Pick a real but non-critical weakness, and explain the concrete steps you are taking to improve it and the progress so far."
+ },
+ {
+  "id": "int-028",
+  "role": "Any",
+  "format": "hr",
+  "question": "Describe a challenge you faced and how you handled it.",
+  "keyPoints": [
+   [
+    "situation",
+    "challenge",
+    "problem"
+   ],
+   [
+    "task",
+    "goal",
+    "had to"
+   ],
+   [
+    "action",
+    "i decided",
+    "i did",
+    "i started"
+   ],
+   [
+    "result",
+    "outcome",
+    "learned"
+   ]
+  ],
+  "modelAnswer": "Use STAR: the Situation, the Task, the Actions you took, and the Result, plus what you learned."
+ },
+ {
+  "id": "int-029",
+  "role": "Any",
+  "format": "hr",
+  "question": "Why do you want to join our company?",
+  "keyPoints": [
+   [
+    "company",
+    "organisation",
+    "organization",
+    "team"
+   ],
+   [
+    "product",
+    "work",
+    "values",
+    "culture",
+    "mission"
+   ],
+   [
+    "learn",
+    "grow",
+    "contribute"
+   ]
+  ],
+  "modelAnswer": "Show you researched the company: mention its products or values, connect them to your interests, and say what you can contribute and learn."
+ },
+ {
+  "id": "int-030",
+  "role": "Any",
+  "format": "hr",
+  "question": "Where do you see yourself in five years?",
+  "keyPoints": [
+   [
+    "skill",
+    "expert",
+    "grow"
+   ],
+   [
+    "responsib",
+    "lead"
+   ],
+   [
+    "company",
+    "here",
+    "team"
+   ]
+  ],
+  "modelAnswer": "Describe growing deeper skills and more responsibility, ideally within the company, in a way that matches the role."
+ },
+ {
+  "id": "int-031",
+  "role": "Any",
+  "format": "hr",
+  "question": "Tell me about a time you worked in a team.",
+  "keyPoints": [
+   [
+    "team",
+    "group"
+   ],
+   [
+    "role",
+    "my part",
+    "i was responsible"
+   ],
+   [
+    "conflict",
+    "disagree",
+    "communicat"
+   ],
+   [
+    "result",
+    "outcome",
+    "deliver"
+   ]
+  ],
+  "modelAnswer": "Explain the team's goal, your specific role, how you communicated or resolved disagreements, and the result."
+ },
+ {
+  "id": "int-032",
+  "role": "Any",
+  "format": "hr",
+  "question": "How do you handle pressure and deadlines?",
+  "keyPoints": [
+   [
+    "prioriti",
+    "plan",
+    "list"
+   ],
+   [
+    "break",
+    "smaller",
+    "steps"
+   ],
+   [
+    "calm",
+    "focus"
+   ],
+   [
+    "example",
+    "when"
+   ]
+  ],
+  "modelAnswer": "Explain how you prioritise, break work into steps and stay calm, with a short example of meeting a tight deadline."
+ },
+ {
+  "id": "int-033",
+  "role": "Any",
+  "format": "hr",
+  "question": "Why should we hire you?",
+  "keyPoints": [
+   [
+    "skill"
+   ],
+   [
+    "experience",
+    "project"
+   ],
+   [
+    "fit",
+    "match",
+    "role"
+   ],
+   [
+    "learn",
+    "contribut",
+    "value"
+   ]
+  ],
+  "modelAnswer": "Connect your skills and projects to the role's needs and show how you will add value quickly while continuing to learn."
+ },
+ {
+  "id": "int-034",
+  "role": "Any",
+  "format": "hr",
+  "question": "Do you have any questions for us?",
+  "keyPoints": [
+   [
+    "team"
+   ],
+   [
+    "role",
+    "day",
+    "responsib"
+   ],
+   [
+    "growth",
+    "learn",
+    "mentor"
+   ],
+   [
+    "?"
+   ]
+  ],
+  "modelAnswer": "Always ask one or two thoughtful questions, for example about the team, a typical day in the role, or how new hires grow."
+ }
+]

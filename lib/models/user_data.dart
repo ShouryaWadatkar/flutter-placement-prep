@@ -71,7 +71,7 @@ class UserProfile {
   );
 }
 
-enum AttemptKind { test, coding }
+enum AttemptKind { test, coding, interview }
 
 /// One finished quiz.
 class QuizAttempt {

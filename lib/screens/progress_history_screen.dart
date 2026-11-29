@@ -25,6 +25,7 @@ class ProgressHistoryScreen extends StatelessWidget {
         title: Text(switch (kind) {
           AttemptKind.coding => 'Coding History',
           AttemptKind.test => 'Test Reports',
+          AttemptKind.interview => 'Interview History',
           null => 'Progress & History',
         }),
         leading: GestureDetector(
@@ -193,9 +194,11 @@ class AttemptTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    a.kind == AttemptKind.coding
-                        ? Icons.code_rounded
-                        : Icons.quiz_outlined,
+                    switch (a.kind) {
+                      AttemptKind.coding => Icons.code_rounded,
+                      AttemptKind.interview => Icons.mic_none_rounded,
+                      AttemptKind.test => Icons.quiz_outlined,
+                    },
                     color: AppColors.primary,
                     size: 18,
                   ),

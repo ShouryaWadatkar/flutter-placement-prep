@@ -2,18 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../models/interview.dart';
 import 'interview_setup_screen.dart';
 
 class InterviewResultScreen extends StatelessWidget {
-  const InterviewResultScreen({super.key});
+  final InterviewSummary summary;
+  final bool technical;
+  final String role;
+  const InterviewResultScreen({
+    super.key,
+    required this.summary,
+    this.technical = true,
+    this.role = '',
+  });
+
+  String get _advice {
+    final weakest = [
+      ('technical depth', summary.technicalDepth),
+      ('answer length', summary.communication),
+      ('clarity', summary.clarity),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
+    if (summary.overall >= 75) {
+      return 'Great job! Your answers covered most key points. Keep practising to stay sharp.';
+    }
+    if (summary.overall == 0) {
+      return 'No answers were recorded. Try again and answer each question, even briefly.';
+    }
+    return 'Good start. Focus on ${weakest.first.$1}: compare your answers with the model answers and cover the key points.';
+  }
 
   @override
   Widget build(BuildContext context) {
+    String pct(double v) => '${(v * 100).round()}%';
     final metrics = [
-      ('Communication', 0.85, '85%'),
-      ('Technical Depth', 0.72, '72%'),
-      ('Confidence', 0.90, '90%'),
-      ('Clarity', 0.78, '78%'),
+      ('Communication', summary.communication, pct(summary.communication)),
+      (
+        technical ? 'Technical Depth' : 'Key Points Covered',
+        summary.technicalDepth,
+        pct(summary.technicalDepth),
+      ),
+      ('Confidence', summary.confidence, pct(summary.confidence)),
+      ('Clarity', summary.clarity, pct(summary.clarity)),
     ];
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -88,7 +117,7 @@ class InterviewResultScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '82',
+                            '${summary.overall}',
                             style: GoogleFonts.inter(
                               fontSize: 48,
                               fontWeight: FontWeight.w800,
@@ -103,7 +132,7 @@ class InterviewResultScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          AppProgressBar(value: 0.82),
+                          AppProgressBar(value: summary.overall / 100),
                         ],
                       ),
                     ),
@@ -165,8 +194,7 @@ class InterviewResultScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     InfoBox(
                       icon: Icons.star_outline_rounded,
-                      text:
-                          'Great job! Your communication skills are strong. Focus on improving technical depth with more practice.',
+                      text: _advice,
                       bg: AppColors.primaryLight,
                       fg: AppColors.primary,
                     ),

@@ -5,14 +5,19 @@ import '../core/widgets.dart';
 import 'interview_question_screen.dart';
 
 class InterviewSetupScreen extends StatefulWidget {
-  const InterviewSetupScreen({super.key});
+  /// "AI Technical Interview" or "HR / Behavioral".
+  final String initialFormat;
+  const InterviewSetupScreen({
+    super.key,
+    this.initialFormat = 'AI Technical Interview',
+  });
   @override
   State<InterviewSetupScreen> createState() => _InterviewSetupScreenState();
 }
 
 class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
   String _role = 'Software Engineer';
-  String _format = 'AI Technical Interview';
+  late String _format = widget.initialFormat;
   String _persona = 'Friendly & Conversational';
   int _length = 10;
 
@@ -191,7 +196,12 @@ class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const InterviewQuestionScreen(),
+                    builder: (_) => InterviewQuestionScreen(
+                      role: _role,
+                      technical: _format == 'AI Technical Interview',
+                      strict: _persona == 'Strict & Challenging',
+                      minutes: _length,
+                    ),
                   ),
                 ),
               ),

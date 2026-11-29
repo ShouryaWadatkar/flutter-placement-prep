@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import 'package:provider/provider.dart';
+import '../models/user_data.dart';
+import '../state/app_state.dart';
 import 'interview_setup_screen.dart';
 import 'interview_history_screen.dart';
 
@@ -10,6 +13,10 @@ class InterviewHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final interviews = context.watch<AppState>().attemptsOf(
+      AttemptKind.interview,
+    );
+    final last = interviews.isEmpty ? null : interviews.first;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -142,7 +149,9 @@ class InterviewHomeScreen extends StatelessWidget {
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const InterviewSetupScreen(),
+                    builder: (_) => const InterviewSetupScreen(
+                      initialFormat: 'HR / Behavioral',
+                    ),
                   ),
                 ),
               ),
@@ -167,7 +176,9 @@ class InterviewHomeScreen extends StatelessWidget {
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const InterviewSetupScreen(),
+                    builder: (_) => const InterviewSetupScreen(
+                      initialFormat: 'HR / Behavioral',
+                    ),
                   ),
                 ),
               ),
@@ -198,7 +209,7 @@ class InterviewHomeScreen extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                'Technical Interview',
+                                last?.title ?? 'No interviews yet',
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -216,7 +227,9 @@ class InterviewHomeScreen extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  'Completed',
+                                  last == null
+                                      ? 'Start one below'
+                                      : '${last.correct} / 100',
                                   style: GoogleFonts.inter(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -228,7 +241,9 @@ class InterviewHomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Yesterday',
+                            last == null
+                                ? 'Your latest score shows here'
+                                : relativeDay(last.date),
                             style: GoogleFonts.inter(
                               fontSize: 12,
                               color: AppColors.textMuted,
@@ -252,7 +267,7 @@ class InterviewHomeScreen extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
-                          Icons.refresh_rounded,
+                          Icons.history_rounded,
                           color: AppColors.primary,
                           size: 18,
                         ),
