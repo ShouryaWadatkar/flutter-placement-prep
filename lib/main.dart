@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,15 @@ import 'state/campus_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Fonts ship inside the app (assets/google_fonts), so text looks right offline.
+  GoogleFonts.config.allowRuntimeFetching = false;
+  for (final f in ['Inter', 'FiraCode', 'RobotoMono']) {
+    LicenseRegistry.addLicense(() async* {
+      yield LicenseEntryWithLineBreaks([
+        f,
+      ], await rootBundle.loadString('assets/google_fonts/$f-OFL.txt'));
+    });
+  }
   await Cloud.init(); // stays offline-only if Firebase can't start
   final state = await AppState.load();
   state.syncOnStart();
@@ -88,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   static Widget _startScreen(AppState state) {
-    if (state.isLoggedIn) return homeForRole(state.role);
+    if (state.isLoggedIn) return homeFor(state);
     if (state.onboardingSeen) return const LoginScreen();
     return const OnboardingScreen();
   }

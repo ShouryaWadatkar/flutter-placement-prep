@@ -9,6 +9,7 @@ import 'login_screen.dart';
 import 'profile_setup_screen.dart';
 import 'role_home.dart';
 import '../core/config.dart';
+import '../data/cloud.dart';
 import '../models/campus.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -42,7 +43,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _emailError = Validators.email(_email.text);
       _passwordError = Validators.password(_password.text);
       _confirmError = Validators.confirm(_confirm.text, _password.text);
-      final code = AccessCodes.forRole(widget.role);
+      // Device-only mode has no admin to approve staff, so it keeps the codes.
+      final code = Cloud.instance == null
+          ? AccessCodes.forRole(widget.role)
+          : null;
       _codeError = code == null || _code.text.trim() == code
           ? null
           : 'Wrong access code for ${widget.role.label}';
@@ -57,12 +61,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
     setState(() => _busy = true);
-    final error = await context.read<AppState>().signUp(
+    final state = context.read<AppState>();
+    final error = await state.signUp(
       name: _name.text,
       email: _email.text,
       role: widget.role,
       password: _password.text,
-      accessCode: _code.text,
     );
     if (!mounted) return;
     if (error != null) {
@@ -70,6 +74,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    if (!state.isLoggedIn) {
+      // Firebase: the account waits for the email link.
+      await _showVerifyDialog();
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (_) => false,
+      );
       return;
     }
     Navigator.pushAndRemoveUntil(
@@ -83,6 +98,39 @@ class _SignUpScreenState extends State<SignUpScreen> {
       (_) => false,
     );
   }
+
+  Future<void> _showVerifyDialog() => showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      icon: const Icon(
+        Icons.mark_email_read_outlined,
+        color: AppColors.primary,
+        size: 40,
+      ),
+      title: Text(
+        'Check your email',
+        style: GoogleFonts.inter(fontWeight: FontWeight.w800),
+      ),
+      content: Text(
+        'We sent a verification link to ${_email.text.trim()}. '
+        'Open it (check spam too), then log in.'
+        '${widget.role == UserRole.student ? '' : '\n\nAfter that, an admin needs to approve your ${widget.role.label} access.'}',
+        style: GoogleFonts.inter(
+          fontSize: 14,
+          height: 1.5,
+          color: AppColors.textSecondary,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog),
+          child: const Text('Go to log in'),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +179,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
               Text(
                 widget.role == UserRole.student
                     ? 'Start preparing for your placement journey.'
-                    : 'Signing up as ${widget.role.label}.',
+                    : Cloud.instance == null
+                    ? 'Signing up as ${widget.role.label}.'
+                    : 'Signing up as ${widget.role.label}. An admin approves staff accounts.',
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   color: AppColors.textSecondary,
@@ -168,7 +218,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _confirm,
                 errorText: _confirmError,
               ),
-              if (widget.role != UserRole.student) ...[
+              if (widget.role != UserRole.student &&
+                  Cloud.instance == null) ...[
                 const SizedBox(height: 16),
                 AppTextField(
                   label: 'Access Code',

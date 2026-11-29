@@ -7,6 +7,10 @@ import 'package:placement_prep/models/campus.dart';
 import 'package:placement_prep/models/questions.dart';
 import 'package:placement_prep/models/user_data.dart';
 import 'package:placement_prep/screens/main_shell.dart';
+import 'package:placement_prep/screens/pending_approval_screen.dart';
+import 'package:placement_prep/screens/profile_setup_screen.dart';
+import 'package:placement_prep/screens/role_home.dart';
+import 'package:placement_prep/screens/settings_screen.dart';
 import 'package:placement_prep/screens/signup_screen.dart';
 import 'package:placement_prep/screens/staff/staff_shell.dart';
 import 'package:placement_prep/state/app_state.dart';
@@ -341,5 +345,80 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Resume clinic Friday'), 300);
     expect(find.text('From the Placement Office'), findsOneWidget);
+  });
+
+  group('staff approval, settings', () {
+    test(
+      'requested role survives JSON and routes to the waiting screen',
+      () async {
+        const p = UserProfile(
+          name: 'Ravi',
+          email: 'r@x.com',
+          requestedRole: UserRole.officer,
+        );
+        final again = UserProfile.fromJson(p.toJson());
+        expect(again.requestedRole, UserRole.officer);
+        expect(again.awaitingApproval, isTrue);
+        expect(
+          again.copyWith(role: UserRole.officer).awaitingApproval,
+          isFalse,
+        );
+        expect(again.copyWith(requestedRole: () => null).requestedRole, isNull);
+
+        final (app, _) = await setup();
+        await app.logIn('r@x.com');
+        await app.updateProfile(
+          app.profile!.copyWith(requestedRole: () => UserRole.officer),
+        );
+        expect(homeFor(app), isA<PendingApprovalScreen>());
+      },
+    );
+
+    test('a brand-new student starts with profile setup', () async {
+      final (app, _) = await setup();
+      await app.logIn('new@x.com');
+      expect(homeFor(app), isA<ProfileSetupScreen>());
+      await app.updateProfile(
+        app.profile!.copyWith(college: 'NIT', branch: 'CSE'),
+      );
+      expect(homeFor(app), isA<MainShell>());
+    });
+
+    test('device-only mode has no staff requests', () async {
+      final (_, campus) = await setup();
+      expect(campus.staffRequests, isEmpty);
+    });
+
+    test('deleting the account removes its data', () async {
+      final (app, campus) = await setup();
+      await app.logIn('gone@x.com');
+      await app.saveResume(app.resume.copyWith(skills: ['Dart']));
+      expect(await app.deleteAccount(), isNull);
+      expect(app.isLoggedIn, isFalse);
+      expect(
+        app.localAccounts().map((a) => a.$1.email),
+        isNot(contains('gone@x.com')),
+      );
+      expect(campus.users.where((u) => u.email == 'gone@x.com'), isEmpty);
+    });
+
+    testWidgets('settings has working items and no dead switches', (
+      tester,
+    ) async {
+      usePhoneSize(tester);
+      final (app, campus) = await setup();
+      await app.logIn('s@x.com');
+      await tester.pumpWidget(wrap(app, campus, const SettingsScreen()));
+      await tester.pumpAndSettle();
+      expect(find.byType(Switch), findsNothing);
+      await tester.tap(find.text('Privacy Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete my account'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Your data'))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Help & Support'));
+      await tester.pumpAndSettle();
+      expect(find.text("Why can't I log in?"), findsOneWidget);
+    });
   });
 }

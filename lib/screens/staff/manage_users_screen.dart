@@ -40,10 +40,15 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
               u.email.contains(q));
     }).toList();
 
+    final requests = context.watch<CampusStore>().staffRequests;
     return StaffPage(
       title: 'Users',
       subtitle: '${users.length} accounts · tap to manage',
       children: [
+        if (requests.isNotEmpty) ...[
+          _StaffRequests(requests),
+          const SizedBox(height: 16),
+        ],
         StaffSearchField(
           hint: 'Search by name or email',
           onChanged: (v) => setState(() => _query = v),
@@ -80,6 +85,118 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Officer and admin sign-ups waiting for approval.
+class _StaffRequests extends StatelessWidget {
+  final List<CampusUser> requests;
+  const _StaffRequests(this.requests);
+
+  @override
+  Widget build(BuildContext context) {
+    final campus = context.read<CampusStore>();
+    return StaffCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.how_to_reg_outlined,
+                size: 18,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Staff requests (${requests.length})',
+                style: GoogleFonts.inter(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Approve only people you know work in the placement office.',
+            style: GoogleFonts.inter(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          for (final u in requests) ...[
+            const Divider(height: 20, color: AppColors.border),
+            Row(
+              children: [
+                InitialsAvatar(u.name),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        u.name,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        '${u.email} · wants ${u.requestedRole!.label}',
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => campus.decline(u),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      side: const BorderSide(color: AppColors.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      'Decline',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => campus.approve(u),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                    ),
+                    child: const Text('Approve'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+        ],
+      ),
     );
   }
 }

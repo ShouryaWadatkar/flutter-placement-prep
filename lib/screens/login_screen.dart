@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
 import '../core/validators.dart';
+import '../data/cloud.dart';
 import '../state/app_state.dart';
 import 'package:provider/provider.dart';
 import 'role_selection_screen.dart';
@@ -49,7 +50,28 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => homeForRole(state.role)),
+      MaterialPageRoute(builder: (_) => homeFor(state)),
+      (_) => false,
+    );
+  }
+
+  Future<void> _google() async {
+    setState(() => _busy = true);
+    final state = context.read<AppState>();
+    final error = await state.logInWithGoogle();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) {
+      if (error.isNotEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error)));
+      }
+      return;
+    }
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => homeFor(state)),
       (_) => false,
     );
   }
@@ -180,34 +202,29 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 20),
               PrimaryButton(label: 'Log In', loading: _busy, onTap: _logIn),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  const Expanded(child: Divider(color: AppColors.border)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Text(
-                      'OR',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                        fontWeight: FontWeight.w500,
+              // Google sign-in needs Firebase; hidden in device-only mode.
+              if (Cloud.instance != null) ...[
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    const Expanded(child: Divider(color: AppColors.border)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Text(
+                        'OR',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-                  const Expanded(child: Divider(color: AppColors.border)),
-                ],
-              ),
-              const SizedBox(height: 20),
-              _GoogleButton(
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Google sign-in needs Firebase Auth, which is not set up yet. Use email for now.',
-                    ),
-                  ),
+                    const Expanded(child: Divider(color: AppColors.border)),
+                  ],
                 ),
-              ),
+                const SizedBox(height: 20),
+                _GoogleButton(onTap: _busy ? () {} : _google),
+              ],
               const SizedBox(height: 32),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

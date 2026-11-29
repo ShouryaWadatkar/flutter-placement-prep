@@ -8,7 +8,7 @@ A Flutter app for students preparing for campus placements. It covers aptitude t
 
 | Area | What works |
 |---|---|
-| **Accounts & roles** | Sign up as **Student**, **Placement Officer** or **Admin** (staff need an access code). Log in and log out with form validation. Each email has its own profile and history on the device. Admins can change roles and deactivate accounts. |
+| **Accounts & roles** | Real Firebase accounts: email + password (with email verification) or Google, password reset by email, and account deletion. Students sign up directly; officers and admins sign up through **STAFF PORTAL** on the log-in screen and wait for an admin to approve them. Admins change roles and deactivate accounts. |
 | **Aptitude tests** | Quantitative, Logical Reasoning, Verbal and Technical tests, plus a mixed test. You pick the difficulty, number of questions and time limit. The test has a countdown timer, mark-for-review, a result breakdown and an answer review with explanations. |
 | **Coding practice** | Output Prediction, Debugging, Complete the Code and Arrange the Code (drag to reorder) in Python, Java, C++ and C#. You get instant feedback and an explanation for every question. |
 | **Progress** | Quiz history, average and best scores, daily streak, daily goal, placement readiness, a score-trend chart and per-topic skill-gap analysis. |
@@ -65,26 +65,18 @@ Edit the JSON files in `assets/data/`. You don't need to change any code.
 
 `flutter test` checks that every question is well formed: 4 unique options, a valid answer index, and so on.
 
-## Staff access codes
+## Firebase
 
-| Role | Access code |
-|---|---|
-| Placement Officer | `TPO-2026` |
-| Admin | `ADMIN-2026` |
+The app uses the Firebase project `placement-prep-2d9f6`. The connection files are committed, so `flutter run` works with no setup.
 
-Change them in `lib/core/config.dart`. Because they ship inside the app they only keep casual users out; see Limitations.
+- **Data:** profiles, quiz and interview history and resumes sync to Firestore. Officers and admins see every real account, drives and notices live.
+- **Security rules:** `firestore.rules`. Students only see their own data, staff need an admin's approval, and everyone needs a verified email. Deploy changes with `firebase deploy --only firestore:rules`.
+- **The first admin:** nobody can approve staff until an admin exists. Sign up through STAFF PORTAL as Admin and verify your email. Then, in the Firebase console, open Firestore → `users` → your document, set `role` to `admin` and delete `requestedRole`. After that, approve other staff in the app under **Users → Staff requests**.
+- **Google sign-in:** enable the Google provider in Firebase console → Authentication → Sign-in method. A release build for Android also needs its signing SHA-1 added to the Firebase Android app.
+- **Device-only mode:** if Firebase can't start (for example in tests), the app keeps working with data saved on the phone, a demo campus of 36 students, and staff access codes from `lib/core/config.dart`.
 
 ## Limitations
 
-- **No backend.** Accounts and history live in `shared_preferences` on the device. The app checks the password's format but never stores or verifies it. Google sign-in shows a "not set up" message.
-- **Staff data is a demo campus.** Officers and admins see 36 built-in sample students, 3 drives and 2 notices, plus any real accounts that signed in on the same phone. Drives, notices, role changes and question edits are saved on that phone only. Sharing them between devices needs a server.
-- **Access codes are not real security.** Anyone who reads the source can find them, and role checks happen on the device. With a backend, roles must be enforced on the server.
-- Interview answers, AI feedback and the resume builder use placeholder data.
-- The question bank is small: about 50 aptitude and 50 coding questions.
-
-## Next steps
-
-1. Firebase Auth + Firestore (or Supabase) for real accounts and cloud-synced history.
-2. A larger question bank, possibly fetched from a server.
-3. Speech-to-text and real scoring for mock interviews.
-4. Save resume data to the profile and export it as a PDF.
+- Mock interview scoring checks key points, length and filler words. It is not AI feedback.
+- Coding questions are multiple choice; student code is not run.
+- No push notifications for new drives or notices yet.

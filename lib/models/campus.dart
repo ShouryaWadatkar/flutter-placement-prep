@@ -37,6 +37,9 @@ class CampusUser {
   /// False for accounts created on this device; true for built-in demo data.
   final bool demo;
 
+  /// Staff role this account asked for at sign-up, waiting for an admin.
+  final UserRole? requestedRole;
+
   const CampusUser({
     this.uid = '',
     required this.email,
@@ -52,6 +55,7 @@ class CampusUser {
     this.lastActive,
     this.weakTopics = const [],
     this.demo = true,
+    this.requestedRole,
   });
 
   /// Average of the aptitude and coding scores that exist.
@@ -76,6 +80,7 @@ class CampusUser {
     lastActive: lastActive,
     weakTopics: weakTopics,
     demo: demo,
+    requestedRole: requestedRole,
   );
 }
 

@@ -95,13 +95,17 @@ class AppState extends ChangeNotifier {
     await _prefs.setBool(_kOnboarding, true);
   }
 
-  /// Returns an error message, or null when the account was created.
+  /// Creates an account. Returns an error message, or null on success.
+  ///
+  /// With Firebase the user is not logged in afterwards ([isLoggedIn] stays
+  /// false): they must click the verification link first. Staff roles become
+  /// a request for an admin to approve. Without Firebase (device-only mode)
+  /// the account is logged in at once with the chosen role.
   Future<String?> signUp({
     required String name,
     required String email,
     UserRole role = UserRole.student,
     String? password,
-    String accessCode = '',
   }) async {
     email = email.trim().toLowerCase();
     final cloud = Cloud.instance;
@@ -111,9 +115,10 @@ class AppState extends ChangeNotifier {
         email: email,
         password: password,
         role: role,
-        accessCode: accessCode.trim(),
       );
       if (error != null) return error;
+      await completeOnboarding();
+      return null;
     }
     await _prefs.setString(_kCurrentUser, email);
     await _registerAccount(email);
@@ -129,42 +134,116 @@ class AppState extends ChangeNotifier {
   }
 
   /// Returns an error message instead of logging in when the account is
-  /// blocked or (with Firebase) the password is wrong.
+  /// blocked or (with Firebase) the password is wrong or the email is not
+  /// verified yet.
   Future<String?> logIn(String email, {String? password}) async {
     email = email.trim().toLowerCase();
     final cloud = Cloud.instance;
-    Map<String, dynamic>? remote;
     if (cloud != null && password != null) {
       final (data, error) = await cloud.logIn(email, password);
       if (error != null) return error;
-      remote = data;
-    } else if (isDeactivated(email)) {
+      await _finishCloudLogIn(email, data!);
+      return null;
+    }
+    if (isDeactivated(email)) {
       return 'This account has been deactivated. Contact your placement office.';
     }
     await _prefs.setString(_kCurrentUser, email);
     await _registerAccount(email);
     _loadUser(email);
-    if (remote != null) {
-      // The cloud copy wins: the account may have been used on another device.
-      final overrides = _roleOverrides()..remove(email);
-      await _prefs.setString(kRoleOverrides, jsonEncode(overrides));
-      String? text(String k) {
-        final v = remote![k];
-        return v is String && v.isNotEmpty ? v : null;
-      }
-
-      profile = profile!.copyWith(
-        name: text('name'),
-        role: UserRole.fromName(remote['role'] as String?),
-        college: text('college'),
-        course: text('course'),
-        year: text('year'),
-        branch: text('branch'),
-      );
-      await _pullFromCloud();
-    }
     await _saveProfile();
     await completeOnboarding();
+    notifyListeners();
+    return null;
+  }
+
+  /// Google sign-in (Firebase only). An empty error means the user cancelled.
+  Future<String?> logInWithGoogle() async {
+    final cloud = Cloud.instance;
+    if (cloud == null) return 'Google sign-in needs an internet connection.';
+    final (data, error) = await cloud.logInWithGoogle();
+    if (error != null) return error;
+    await _finishCloudLogIn(data!['email'] as String, data);
+    return null;
+  }
+
+  Future<void> _finishCloudLogIn(
+    String email,
+    Map<String, dynamic> remote,
+  ) async {
+    email = email.trim().toLowerCase();
+    await _prefs.setString(_kCurrentUser, email);
+    await _registerAccount(email);
+    _loadUser(email);
+    // The cloud copy wins: the account may have been used on another device.
+    final overrides = _roleOverrides()..remove(email);
+    await _prefs.setString(kRoleOverrides, jsonEncode(overrides));
+    _applyRemote(remote);
+    await _pullFromCloud();
+    await _saveProfile();
+    await completeOnboarding();
+    notifyListeners();
+  }
+
+  void _applyRemote(Map<String, dynamic> remote) {
+    String? text(String k) {
+      final v = remote[k];
+      return v is String && v.isNotEmpty ? v : null;
+    }
+
+    final requested = text('requestedRole');
+    profile = profile!.copyWith(
+      name: text('name'),
+      role: UserRole.fromName(remote['role'] as String?),
+      requestedRole: () =>
+          requested == null ? null : UserRole.fromName(requested),
+      college: text('college'),
+      course: text('course'),
+      year: text('year'),
+      branch: text('branch'),
+    );
+  }
+
+  /// Re-reads the role from Firestore, e.g. after an admin approved a staff
+  /// request. Returns an error message, or null.
+  Future<String?> refreshProfile() async {
+    final cloud = Cloud.instance;
+    if (cloud == null || profile == null) return null;
+    try {
+      final remote = await cloud.fetchProfile().timeout(
+        const Duration(seconds: 10),
+      );
+      if (remote == null) return 'Account not found.';
+      _applyRemote(remote);
+      await _saveProfile();
+      notifyListeners();
+      return null;
+    } catch (_) {
+      return 'No internet connection.';
+    }
+  }
+
+  /// Deletes the account and everything saved for it, here and in the cloud.
+  Future<String?> deleteAccount() async {
+    final p = profile;
+    if (p == null) return null;
+    final cloud = Cloud.instance;
+    if (cloud != null) {
+      final error = await cloud.deleteAccount();
+      if (error != null) return error;
+    }
+    for (final k in [
+      _kProfile(p.email),
+      _kAttempts(p.email),
+      'user:${p.email}:resume',
+    ]) {
+      await _prefs.remove(k);
+    }
+    final list = (_prefs.getStringList(_kAccounts) ?? [])..remove(p.email);
+    await _prefs.setStringList(_kAccounts, list);
+    await _prefs.remove(_kCurrentUser);
+    profile = null;
+    attempts = [];
     notifyListeners();
     return null;
   }

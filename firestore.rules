@@ -1,65 +1,71 @@
 rules_version = '2';
 
 // Placement Prep security rules.
-// Students read and write only their own data. Placement officers and admins
-// read every student; only staff post drives and notices; only admins change
-// roles, deactivate accounts or edit the question bank.
+// - Everyone signs up as a student. Officer/admin sign-ups only store a
+//   requestedRole; an admin approves it. The first admin is made by setting
+//   role: "admin" on their user document in the Firebase console.
+// - Apart from creating their profile at sign-up, users need a verified email.
+// - Students read and write only their own data. Officers and admins read
+//   every student; only staff post drives and notices; only admins change
+//   roles, deactivate accounts or edit the question bank.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
-    function isStaff() { return signedIn() && me().role in ['officer', 'admin'] && me().active == true; }
-    function isAdmin() { return signedIn() && me().role == 'admin' && me().active == true; }
-
-    // Staff sign-up needs the access code for that role (keep these in step
-    // with lib/core/config.dart).
-    function codeOk(data) {
-      return data.role == 'student'
-        || (data.role == 'officer' && data.accessCode == 'TPO-2026')
-        || (data.role == 'admin' && data.accessCode == 'ADMIN-2026');
-    }
+    function isStaff() { return verified() && me().role in ['officer', 'admin'] && me().active == true; }
+    function isAdmin() { return verified() && me().role == 'admin' && me().active == true; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow read: if (isOwner(uid) && verified()) || isStaff();
 
-      allow create: if signedIn() && request.auth.uid == uid
+      // Sign-up: always a student, optionally asking for a staff role.
+      allow create: if isOwner(uid)
         && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'student'
         && request.resource.data.active == true
-        && codeOk(request.resource.data);
+        && (!('requestedRole' in request.resource.data)
+            || request.resource.data.requestedRole in ['officer', 'admin']);
 
       // Owners edit their profile and scores, never their role or status.
-      allow update: if signedIn() && request.auth.uid == uid
+      allow update: if isOwner(uid) && verified()
         && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['role', 'active', 'accessCode', 'email']);
+             .hasAny(['role', 'active', 'requestedRole', 'email']);
 
-      // Admins change role and status only.
+      // Admins change role and status, and approve or decline requests.
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['role', 'active']);
+             .hasOnly(['role', 'active', 'requestedRole']);
+
+      // Owners delete their account; also lets a failed sign-up clean up.
+      allow delete: if isOwner(uid);
 
       match /attempts/{id} {
-        allow read: if signedIn() && (request.auth.uid == uid || isStaff());
-        allow create: if signedIn() && request.auth.uid == uid;
+        allow read: if (isOwner(uid) && verified()) || isStaff();
+        allow create: if isOwner(uid) && verified();
+        allow delete: if isOwner(uid);
       }
 
       match /private/{doc} {
-        allow read, write: if signedIn() && request.auth.uid == uid;
+        allow read, write: if isOwner(uid) && verified();
+        allow delete: if isOwner(uid);
       }
     }
 
     match /drives/{id} {
-      allow read: if signedIn();
+      allow read: if verified();
       allow write: if isStaff();
     }
 
     match /notices/{id} {
-      allow read: if signedIn();
+      allow read: if verified();
       allow write: if isStaff();
     }
 
     match /questionEdits/{id} {
-      allow read: if signedIn();
+      allow read: if verified();
       allow write: if isAdmin();
     }
   }

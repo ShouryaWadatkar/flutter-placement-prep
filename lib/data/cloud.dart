@@ -20,7 +20,11 @@ import '../models/user_data.dart';
 ///   users/{uid}/private/resume  the student's resume
 ///   drives/{id}, notices/{id}   posted by staff, read by everyone
 ///   questionEdits/{id}          admin changes to the question bank
-///   config/accessCodes          staff sign-up codes (console only)
+///
+/// Everyone signs up as a student. Officer and admin sign-ups store a
+/// `requestedRole` that an admin approves in Manage Users. The very first
+/// admin is made by setting `role: "admin"` on their user document in the
+/// Firebase console.
 class Cloud {
   Cloud._(this.auth, this.db);
 
@@ -47,36 +51,37 @@ class Cloud {
 
   // ─── Auth ────────────────────────────────────────────────────────────────
 
-  /// Creates the account and its profile. Returns an error message or null.
+  /// Creates the account and its profile, sends the verification email and
+  /// signs out: the user logs in after clicking the link. Returns an error
+  /// message or null.
   Future<String?> signUp({
     required String name,
     required String email,
     required String password,
     required UserRole role,
-    String accessCode = '',
   }) async {
     try {
       final cred = await auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
+      final user = cred.user!;
       try {
-        await _user(cred.user!.uid).set({
+        await _user(user.uid).set({
           'name': name,
           'email': email,
-          'role': role.name,
+          'role': 'student',
           'active': true,
-          if (role != UserRole.student) 'accessCode': accessCode,
+          if (role != UserRole.student) 'requestedRole': role.name,
           'createdAt': FieldValue.serverTimestamp(),
         });
-      } on FirebaseException catch (e) {
-        // Security rules reject a staff role without the right code: undo the account.
-        await cred.user!.delete();
-        if (e.code == 'permission-denied') {
-          return 'Wrong access code for ${role.label}.';
-        }
+      } on FirebaseException {
+        await user.delete(); // don't leave an account without a profile
         rethrow;
       }
+      await user.updateDisplayName(name);
+      await user.sendEmailVerification();
+      await auth.signOut();
       return null;
     } on FirebaseAuthException catch (e) {
       return _authMessage(e);
@@ -95,32 +100,84 @@ class Cloud {
         email: email,
         password: password,
       );
-      final snap = await _user(cred.user!.uid).get();
-      final data = snap.data();
-      if (data == null) {
-        // Account made outside the app: give it a student profile.
-        final profile = {
-          'name': email.split('@').first,
-          'email': email,
-          'role': 'student',
-          'active': true,
-        };
-        await _user(cred.user!.uid).set(profile);
-        return (profile, null);
-      }
-      if (data['active'] == false) {
+      final user = cred.user!;
+      if (!user.emailVerified) {
+        try {
+          await user.sendEmailVerification();
+        } on FirebaseAuthException {
+          // Sent a moment ago: the earlier link still works.
+        }
         await auth.signOut();
         return (
           null,
-          'This account has been deactivated. Contact your placement office.',
+          'Verify your email first. We sent a link to $email (check spam too), then log in again.',
         );
       }
-      return (data, null);
+      return _profileFor(user);
     } on FirebaseAuthException catch (e) {
       return (null, _authMessage(e));
     } on FirebaseException catch (e) {
       return (null, 'Could not sign in (${e.code}).');
     }
+  }
+
+  /// Google accounts are already verified; new ones become students.
+  /// An empty error means the user closed the Google window.
+  Future<(Map<String, dynamic>?, String?)> logInWithGoogle() async {
+    try {
+      final provider = GoogleAuthProvider()
+        ..setCustomParameters({'prompt': 'select_account'});
+      final cred = kIsWeb
+          ? await auth.signInWithPopup(provider)
+          : await auth.signInWithProvider(provider);
+      return _profileFor(cred.user!);
+    } on FirebaseAuthException catch (e) {
+      const cancelled = {
+        'popup-closed-by-user',
+        'cancelled-popup-request',
+        'canceled',
+        'web-context-canceled',
+      };
+      if (cancelled.contains(e.code)) return (null, '');
+      return (null, _authMessage(e));
+    } on FirebaseException catch (e) {
+      return (null, 'Could not sign in (${e.code}).');
+    }
+  }
+
+  Future<(Map<String, dynamic>?, String?)> _profileFor(User user) async {
+    final email = (user.email ?? '').toLowerCase();
+    final data = (await _user(user.uid).get()).data();
+    if (data == null) {
+      // First sign-in with Google, or an account made in the console.
+      final profile = <String, dynamic>{
+        'name': user.displayName ?? email.split('@').first,
+        'email': email,
+        'role': 'student',
+        'active': true,
+      };
+      await _user(
+        user.uid,
+      ).set({...profile, 'createdAt': FieldValue.serverTimestamp()});
+      return (profile, null);
+    }
+    if (data['active'] == false) {
+      await auth.signOut();
+      return (
+        null,
+        'This account has been deactivated. Contact your placement office.',
+      );
+    }
+    return ({...data, 'email': email}, null);
+  }
+
+  /// The signed-in user's profile document, fresh from the server.
+  Future<Map<String, dynamic>?> fetchProfile() async {
+    final id = uid;
+    if (id == null) return null;
+    return (await _user(
+      id,
+    ).get(const GetOptions(source: Source.server))).data();
   }
 
   Future<String?> sendPasswordReset(String email) async {
@@ -134,6 +191,33 @@ class Cloud {
 
   Future<void> logOut() => auth.signOut();
 
+  /// Deletes the user's data and account. Firebase asks for a recent log-in
+  /// before deleting an account, so this may return that error.
+  Future<String?> deleteAccount() async {
+    final user = auth.currentUser;
+    if (user == null) return 'Log out and log in again first.';
+    try {
+      final attempts = await _user(user.uid).collection('attempts').get();
+      final batch = db.batch();
+      for (final d in attempts.docs) {
+        batch.delete(d.reference);
+      }
+      batch
+        ..delete(_user(user.uid).collection('private').doc('resume'))
+        ..delete(_user(user.uid));
+      await batch.commit();
+      await user.delete();
+      return null;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        return 'For safety, log out and log in again, then delete your account.';
+      }
+      return _authMessage(e);
+    } on FirebaseException catch (e) {
+      return 'Could not delete the account (${e.code}).';
+    }
+  }
+
   static String _authMessage(FirebaseAuthException e) => switch (e.code) {
     'email-already-in-use' =>
       'An account with this email already exists. Log in instead.',
@@ -145,7 +229,11 @@ class Cloud {
     'user-disabled' => 'This account has been disabled.',
     'too-many-requests' => 'Too many attempts. Wait a minute and try again.',
     'network-request-failed' => 'No internet connection.',
-    'operation-not-allowed' => 'Email sign-in is not enabled in Firebase yet.',
+    'operation-not-allowed' =>
+      'This sign-in method is not enabled in Firebase yet.',
+    'account-exists-with-different-credential' =>
+      'This email already has a password account. Log in with email and password.',
+    'popup-blocked' => 'Allow pop-ups for this site, then try again.',
     _ => e.message ?? 'Something went wrong (${e.code}).',
   };
 
@@ -222,10 +310,17 @@ class Cloud {
             : DateTime.tryParse(j['lastActive'] as String),
         weakTopics: List<String>.from(j['weakTopics'] as List? ?? const []),
         demo: false,
+        requestedRole: j['requestedRole'] == null
+            ? null
+            : UserRole.fromName(j['requestedRole'] as String),
       );
 
-  Future<void> setRole(String uid, UserRole role) =>
-      _user(uid).update({'role': role.name});
+  /// Sets the role and closes any pending staff request.
+  Future<void> setRole(String uid, UserRole role) => _user(
+    uid,
+  ).update({'role': role.name, 'requestedRole': FieldValue.delete()});
+  Future<void> declineRequest(String uid) =>
+      _user(uid).update({'requestedRole': FieldValue.delete()});
   Future<void> setActive(String uid, bool active) =>
       _user(uid).update({'active': active});
 

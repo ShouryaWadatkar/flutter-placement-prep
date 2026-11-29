@@ -9,6 +9,9 @@ class UserProfile {
   final String branch;
   final UserRole role;
 
+  /// Staff role asked for at sign-up and waiting for an admin to approve.
+  final UserRole? requestedRole;
+
   const UserProfile({
     required this.name,
     required this.email,
@@ -17,7 +20,12 @@ class UserProfile {
     this.year = '',
     this.branch = '',
     this.role = UserRole.student,
+    this.requestedRole,
   });
+
+  /// Signed up as staff, not approved yet.
+  bool get awaitingApproval =>
+      requestedRole != null && role == UserRole.student;
 
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 
@@ -40,6 +48,7 @@ class UserProfile {
     String? year,
     String? branch,
     UserRole? role,
+    UserRole? Function()? requestedRole,
   }) => UserProfile(
     name: name ?? this.name,
     email: email ?? this.email,
@@ -48,6 +57,7 @@ class UserProfile {
     year: year ?? this.year,
     branch: branch ?? this.branch,
     role: role ?? this.role,
+    requestedRole: requestedRole == null ? this.requestedRole : requestedRole(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +68,7 @@ class UserProfile {
     'year': year,
     'branch': branch,
     'role': role.name,
+    if (requestedRole != null) 'requestedRole': requestedRole!.name,
   };
 
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
@@ -68,6 +79,9 @@ class UserProfile {
     year: j['year'] as String? ?? '',
     branch: j['branch'] as String? ?? '',
     role: UserRole.fromName(j['role'] as String?),
+    requestedRole: j['requestedRole'] == null
+        ? null
+        : UserRole.fromName(j['requestedRole'] as String),
   );
 }
 

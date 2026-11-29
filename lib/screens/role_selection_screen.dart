@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../data/cloud.dart';
 import '../models/campus.dart';
 import 'signup_screen.dart';
 
@@ -73,7 +74,9 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'For placement officers and admins. You need the access code from your institution.',
+                      Cloud.instance == null
+                          ? 'For placement officers and admins. You need the access code from your institution.'
+                          : 'For placement officers and admins. An admin at your institution approves new staff accounts.',
                       style: GoogleFonts.inter(
                         fontSize: 14,
                         color: AppColors.textSecondary,
@@ -85,7 +88,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                         icon: _info[role]!.$1,
                         title: role.label,
                         description: _info[role]!.$2,
-                        needsCode: true,
+                        needsCode: Cloud.instance == null,
                         selected: _role == role,
                         onTap: () => setState(() => _role = role),
                       ),

@@ -20,12 +20,14 @@ import 'app_state.dart';
 /// is demo data plus accounts that signed in on this device.
 class CampusStore extends ChangeNotifier {
   CampusStore(this._app) : _prefs = _app.prefs {
+    // With Firebase only real data is shown: no demo drives, notices or students.
+    final demo = Cloud.instance == null;
     _drives =
         _readList('campus:drives', PlacementDrive.fromJson) ??
-        DemoCampus.drives();
+        (demo ? DemoCampus.drives() : []);
     _notes =
         _readList('campus:notes', Announcement.fromJson) ??
-        DemoCampus.announcements();
+        (demo ? DemoCampus.announcements() : []);
     _pushOverlay();
     final cloud = Cloud.instance;
     if (cloud != null) {
@@ -143,8 +145,13 @@ class CampusStore extends ChangeNotifier {
 
   // ─── Users ───────────────────────────────────────────────────────────────
 
-  /// Demo accounts plus accounts used on this device, with admin changes applied.
+  /// With Firebase: every real account. Without it: demo accounts plus
+  /// accounts used on this device, with admin changes applied.
   List<CampusUser> get users {
+    if (Cloud.instance != null) {
+      return [..._cloudUsers]
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    }
     final roles = _roleOverrides;
     final blocked = (_prefs.getStringList(AppState.kDeactivated) ?? const [])
         .toSet();
@@ -196,6 +203,21 @@ class CampusStore extends ChangeNotifier {
   Map<String, String> get _roleOverrides {
     final raw = _prefs.getString(AppState.kRoleOverrides);
     return raw == null ? {} : Map<String, String>.from(jsonDecode(raw) as Map);
+  }
+
+  /// Staff sign-ups waiting for an admin (Firebase only).
+  List<CampusUser> get staffRequests =>
+      users.where((u) => u.requestedRole != null && u.active).toList();
+
+  Future<void> approve(CampusUser u) async {
+    final role = u.requestedRole;
+    if (role == null || u.uid.isEmpty) return;
+    await _send((c) => c.setRole(u.uid, role));
+  }
+
+  Future<void> decline(CampusUser u) async {
+    if (u.uid.isEmpty) return;
+    await _send((c) => c.declineRequest(u.uid));
   }
 
   String _uidOf(String email) =>
