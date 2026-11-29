@@ -78,21 +78,30 @@ class _CodingProgressScreenState extends State<CodingProgressScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.95,
+              // Two rows of cards that grow with the text size (no fixed aspect ratio).
+              Row(
                 children: [
-                  _stat(
-                    'Overall Accuracy',
-                    pct(total == 0 ? 0 : correct / total * 100),
+                  Expanded(
+                    child: _stat(
+                      'Overall Accuracy',
+                      pct(total == 0 ? 0 : correct / total * 100),
+                    ),
                   ),
-                  _stat('Quizzes Completed', '${list.length}'),
-                  _stat('Questions Solved', '$solved'),
-                  _stat('Best Accuracy', pct(AppState.bestPercent(list))),
+                  const SizedBox(width: 12),
+                  Expanded(child: _stat('Quizzes Completed', '${list.length}')),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: _stat('Questions Solved', '$solved')),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _stat(
+                      'Best Accuracy',
+                      pct(AppState.bestPercent(list)),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -193,8 +202,8 @@ class _CodingProgressScreenState extends State<CodingProgressScreen> {
       borderRadius: BorderRadius.circular(14),
     ),
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           label,

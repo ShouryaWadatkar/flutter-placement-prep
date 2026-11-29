@@ -250,6 +250,11 @@ class _CodingQuizScreenState extends State<CodingQuizScreen>
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
                       switchInCurve: Curves.easeOut,
+                      // Keep pages pinned to the top (the default centres them).
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [...previous, ?current],
+                      ),
                       transitionBuilder: (child, anim) => FadeTransition(
                         opacity: anim,
                         child: SlideTransition(

@@ -4,6 +4,21 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../models/questions.dart';
 
+/// Fira Code, falling back to the platform monospace font until it has loaded.
+TextStyle _mono({
+  double? fontSize,
+  double? height,
+  FontWeight? fontWeight,
+  double? letterSpacing,
+  Color? color,
+}) => GoogleFonts.firaCode(
+  fontSize: fontSize,
+  height: height,
+  fontWeight: fontWeight,
+  letterSpacing: letterSpacing,
+  color: color,
+).copyWith(fontFamilyFallback: const ['monospace', 'Courier New', 'Courier']);
+
 /// Colours from the Coding Practice Figma screens.
 class CodingColors {
   static const codeBg = Color(0xFFFAF9F6);
@@ -188,7 +203,7 @@ class CodeSnippetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = question.code.split('\n');
-    final codeStyle = GoogleFonts.firaCode(
+    final codeStyle = _mono(
       fontSize: 14,
       height: 1.6,
       fontWeight: FontWeight.w600,
@@ -221,7 +236,7 @@ class CodeSnippetCard extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 question.language.toUpperCase(),
-                style: GoogleFonts.firaCode(
+                style: _mono(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
@@ -256,7 +271,7 @@ class CodeSnippetCard extends StatelessWidget {
                           child: Text(
                             '${i + 1}',
                             textAlign: TextAlign.right,
-                            style: GoogleFonts.firaCode(
+                            style: _mono(
                               fontSize: 13,
                               height: 1.6,
                               color: AppColors.textMuted,
@@ -612,7 +627,7 @@ class ArrangeBlockTile extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Text(
                 code,
-                style: GoogleFonts.firaCode(
+                style: _mono(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
