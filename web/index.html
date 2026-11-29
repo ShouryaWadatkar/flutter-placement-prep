@@ -31,8 +31,58 @@
 
   <title>Placement Prep</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #F5F0EB; }
+    #loader {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; padding: 24px;
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
+      color: #1A1A1A; transition: opacity .3s; z-index: 10;
+    }
+    #loader .logo {
+      width: 72px; height: 72px; border-radius: 20px; background: #F5E8E4;
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
+    }
+    #loader h1 { margin: 6px 0 0; font-size: 24px; font-weight: 800; }
+    #loader p { margin: 0; font-size: 14px; line-height: 1.5; color: #6B6B6B; max-width: 320px; }
+    #loader .spin {
+      width: 30px; height: 30px; border-radius: 50%; margin-top: 10px;
+      border: 3px solid #F5E8E4; border-top-color: #E07055; animation: spin .8s linear infinite;
+    }
+    #loader .help { display: none; margin-top: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <!-- Shown while the app downloads (about 12 MB on the first visit). -->
+  <div id="loader">
+    <div class="logo">🎓</div>
+    <h1>Placement Prep</h1>
+    <p id="status">Loading the app… The first visit can take up to a minute on mobile data.</p>
+    <div class="spin" id="spin"></div>
+    <p class="help" id="help">Still loading? Check your internet connection, open this link in Chrome
+      (not inside WhatsApp or Instagram), or try switching between Wi-Fi and mobile data.</p>
+  </div>
+  <noscript><p style="text-align:center">Please turn on JavaScript to use Placement Prep.</p></noscript>
+  <script>
+    (function () {
+      var loader = document.getElementById('loader');
+      if (typeof WebAssembly !== 'object') {
+        document.getElementById('status').textContent =
+          'This browser is too old to run Placement Prep. Please update Chrome (or Safari on iOS 15+) and try again.';
+        document.getElementById('spin').style.display = 'none';
+        return;
+      }
+      window.addEventListener('flutter-first-frame', function () {
+        loader.style.opacity = '0';
+        setTimeout(function () { loader.remove(); }, 300);
+      });
+      setTimeout(function () {
+        var help = document.getElementById('help');
+        if (help) help.style.display = 'block';
+      }, 30000);
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
