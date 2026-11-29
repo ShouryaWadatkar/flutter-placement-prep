@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 import '../firebase_options.dart';
 import '../models/campus.dart';
@@ -32,9 +33,10 @@ class Cloud {
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
-      ).timeout(const Duration(seconds: 8));
+      ).timeout(const Duration(seconds: 20));
       instance = Cloud._(FirebaseAuth.instance, FirebaseFirestore.instance);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Firebase unavailable, using device-only mode: $e');
       instance = null;
     }
   }
