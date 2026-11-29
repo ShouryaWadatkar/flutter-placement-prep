@@ -8,10 +8,12 @@ A Flutter app for students preparing for campus placements. It covers aptitude t
 
 | Area | What works |
 |---|---|
-| **Accounts** | Sign up, log in and log out with form validation. Each email address has its own profile and history on the device. |
+| **Accounts & roles** | Sign up as **Student**, **Placement Officer** or **Admin** (staff need an access code). Log in and log out with form validation. Each email has its own profile and history on the device. Admins can change roles and deactivate accounts. |
 | **Aptitude tests** | Quantitative, Logical Reasoning, Verbal and Technical tests, plus a mixed test. You pick the difficulty, number of questions and time limit. The test has a countdown timer, mark-for-review, a result breakdown and an answer review with explanations. |
 | **Coding practice** | Output Prediction, Debugging, Complete the Code and Arrange the Code (drag to reorder) in Python, Java, C++ and C#. You get instant feedback and an explanation for every question. |
 | **Progress** | Quiz history, average and best scores, daily streak, daily goal, placement readiness, a score-trend chart and per-topic skill-gap analysis. |
+| **Placement Officer app** | Dashboard (batch snapshot, students needing attention), Students (search, branch filter, sort, student detail), Drives (post company drives with package, deadline, minimum readiness and branches; see who is eligible), Notices (shown on every student's Home), Reports (readiness spread chart, branch averages, common weak topics). |
+| **Admin app** | Overview (users per role, quizzes, question counts), Users (change role, deactivate), Question Bank (add, edit and delete aptitude and coding questions), Placement (all officer tools), Reports. |
 | **Interview / Resume** | UI flows only. These screens still use sample content. |
 
 ## Running it
@@ -41,7 +43,10 @@ lib/
   models/
     questions.dart          AptitudeQuestion, CodingQuestion, CodingMode
     user_data.dart          UserProfile, QuizAttempt, TopicStat
-  state/app_state.dart      App state (Provider) saved with shared_preferences
+  state/app_state.dart      Signed-in user, roles and quiz history (Provider + shared_preferences)
+  state/campus_store.dart   Staff data: students, drives, notices, role changes, question edits
+  data/demo_campus.dart     Built-in demo campus for the staff apps
+  screens/staff/            Placement Officer and Admin screens
   screens/                  One file per screen
 assets/
   data/                     aptitude_questions.json, coding_questions.json
@@ -60,9 +65,20 @@ Edit the JSON files in `assets/data/`. You don't need to change any code.
 
 `flutter test` checks that every question is well formed: 4 unique options, a valid answer index, and so on.
 
+## Staff access codes
+
+| Role | Access code |
+|---|---|
+| Placement Officer | `TPO-2026` |
+| Admin | `ADMIN-2026` |
+
+Change them in `lib/core/config.dart`. Because they ship inside the app they only keep casual users out; see Limitations.
+
 ## Limitations
 
 - **No backend.** Accounts and history live in `shared_preferences` on the device. The app checks the password's format but never stores or verifies it. Google sign-in shows a "not set up" message.
+- **Staff data is a demo campus.** Officers and admins see 36 built-in sample students, 3 drives and 2 notices, plus any real accounts that signed in on the same phone. Drives, notices, role changes and question edits are saved on that phone only. Sharing them between devices needs a server.
+- **Access codes are not real security.** Anyone who reads the source can find them, and role checks happen on the device. With a backend, roles must be enforced on the server.
 - Interview answers, AI feedback and the resume builder use placeholder data.
 - The question bank is small: about 50 aptitude and 50 coding questions.
 

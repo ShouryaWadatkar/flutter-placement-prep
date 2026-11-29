@@ -18,8 +18,12 @@ class QuestionBank {
 
   static final instance = QuestionBank();
 
+  /// Admin edits on top of the bundled questions (set by [CampusStore]).
+  QuestionOverlay overlay = const QuestionOverlay();
+
+  /// Bundled aptitude questions with admin edits applied.
   Future<List<AptitudeQuestion>> allAptitude() async {
-    return _aptitude ??=
+    final base = _aptitude ??=
         (jsonDecode(
                   await _bundle.loadString(
                     'assets/data/aptitude_questions.json',
@@ -28,16 +32,19 @@ class QuestionBank {
                 as List)
             .map((e) => AptitudeQuestion.fromJson(e as Map<String, dynamic>))
             .toList();
+    return overlay.apply(base, overlay.aptitude, (q) => q.id);
   }
 
+  /// Bundled coding questions with admin edits applied.
   Future<List<CodingQuestion>> allCoding() async {
-    return _coding ??=
+    final base = _coding ??=
         (jsonDecode(
                   await _bundle.loadString('assets/data/coding_questions.json'),
                 )
                 as List)
             .map((e) => CodingQuestion.fromJson(e as Map<String, dynamic>))
             .toList();
+    return overlay.apply(base, overlay.coding, (q) => q.id);
   }
 
   /// Questions for an aptitude test. A null [category] means all categories.
@@ -85,4 +92,32 @@ List<T> pickQuestions<T>(
   final first = pool.where(preferred).toList()..shuffle(random);
   final rest = pool.where((q) => !preferred(q)).toList()..shuffle(random);
   return [...first, ...rest].take(count).toList();
+}
+
+/// Questions an admin added or edited, and ids they deleted.
+class QuestionOverlay {
+  final Map<String, AptitudeQuestion> aptitude;
+  final Map<String, CodingQuestion> coding;
+  final Set<String> deleted;
+
+  const QuestionOverlay({
+    this.aptitude = const {},
+    this.coding = const {},
+    this.deleted = const {},
+  });
+
+  /// Replaces edited questions in place, drops deleted ones and appends new ones.
+  List<T> apply<T>(
+    List<T> base,
+    Map<String, T> edits,
+    String Function(T) idOf,
+  ) {
+    final baseIds = base.map(idOf).toSet();
+    return [
+      for (final q in base)
+        if (!deleted.contains(idOf(q))) edits[idOf(q)] ?? q,
+      for (final e in edits.entries)
+        if (!baseIds.contains(e.key) && !deleted.contains(e.key)) e.value,
+    ];
+  }
 }

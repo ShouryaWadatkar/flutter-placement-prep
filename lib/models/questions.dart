@@ -2,6 +2,7 @@
 library;
 
 class AptitudeQuestion {
+  final String id;
   final String category;
   final String topic;
   final String difficulty;
@@ -11,6 +12,7 @@ class AptitudeQuestion {
   final String explanation;
 
   const AptitudeQuestion({
+    this.id = '',
     required this.category,
     required this.topic,
     required this.difficulty,
@@ -21,6 +23,7 @@ class AptitudeQuestion {
   });
 
   factory AptitudeQuestion.fromJson(Map<String, dynamic> j) => AptitudeQuestion(
+    id: (j['id'] as String?) ?? '',
     category: j['category'] as String,
     topic: j['topic'] as String,
     difficulty: j['difficulty'] as String,
@@ -29,6 +32,17 @@ class AptitudeQuestion {
     correct: j['correct'] as int,
     explanation: (j['explanation'] as String?) ?? '',
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'category': category,
+    'topic': topic,
+    'difficulty': difficulty,
+    'text': text,
+    'options': options,
+    'correct': correct,
+    'explanation': explanation,
+  };
 }
 
 enum CodingMode {
@@ -93,6 +107,20 @@ class CodingQuestion {
     blocks: List<String>.from((j['blocks'] as List?) ?? const []),
     explanation: (j['explanation'] as String?) ?? '',
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'topic': topic,
+    'mode': mode.key,
+    'language': language,
+    'difficulty': difficulty,
+    'prompt': prompt,
+    if (!isArrange) 'code': code,
+    if (!isArrange) 'options': options,
+    if (!isArrange) 'correct': correct,
+    if (isArrange) 'blocks': blocks,
+    'explanation': explanation,
+  };
 }
 
 /// What the student did on one coding question, for the result and review.

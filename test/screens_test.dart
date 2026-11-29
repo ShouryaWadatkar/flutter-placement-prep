@@ -13,6 +13,7 @@ import 'package:placement_prep/screens/skill_gap_screen.dart';
 import 'package:placement_prep/screens/test_question_screen.dart';
 import 'package:placement_prep/screens/test_setup_screen.dart';
 import 'package:placement_prep/state/app_state.dart';
+import 'package:placement_prep/state/campus_store.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,8 +24,11 @@ Future<AppState> loggedInState() async {
   return s;
 }
 
-Widget wrap(AppState state, Widget child) => ChangeNotifierProvider.value(
-  value: state,
+Widget wrap(AppState state, Widget child) => MultiProvider(
+  providers: [
+    ChangeNotifierProvider.value(value: state),
+    ChangeNotifierProvider(create: (_) => CampusStore(state)),
+  ],
   child: MaterialApp(home: child),
 );
 

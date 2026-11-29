@@ -5,9 +5,9 @@ import '../core/widgets.dart';
 import '../core/validators.dart';
 import '../state/app_state.dart';
 import 'package:provider/provider.dart';
-import 'signup_screen.dart';
+import 'role_selection_screen.dart';
+import 'role_home.dart';
 import 'forgot_password_screen.dart';
-import 'main_shell.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -36,11 +36,19 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     if (_emailError != null || _passwordError != null) return;
     setState(() => _busy = true);
-    await context.read<AppState>().logIn(_email.text);
+    final state = context.read<AppState>();
+    final error = await state.logIn(_email.text);
     if (!mounted) return;
+    if (error != null) {
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const MainShell()),
+      MaterialPageRoute(builder: (_) => homeForRole(state.role)),
       (_) => false,
     );
   }
@@ -190,7 +198,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   GestureDetector(
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const RoleSelectionScreen(),
+                      ),
                     ),
                     child: Text(
                       'Sign Up',

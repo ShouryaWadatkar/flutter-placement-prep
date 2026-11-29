@@ -7,9 +7,13 @@ import '../state/app_state.dart';
 import 'package:provider/provider.dart';
 import 'login_screen.dart';
 import 'profile_setup_screen.dart';
+import 'role_home.dart';
+import '../core/config.dart';
+import '../models/campus.dart';
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  final UserRole role;
+  const SignUpScreen({super.key, this.role = UserRole.student});
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -20,12 +24,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  String? _nameError, _emailError, _passwordError, _confirmError;
+  final _code = TextEditingController();
+  String? _nameError, _emailError, _passwordError, _confirmError, _codeError;
   bool _busy = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _password, _confirm]) {
+    for (final c in [_name, _email, _password, _confirm, _code]) {
       c.dispose();
     }
     super.dispose();
@@ -37,21 +42,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _emailError = Validators.email(_email.text);
       _passwordError = Validators.password(_password.text);
       _confirmError = Validators.confirm(_confirm.text, _password.text);
+      final code = AccessCodes.forRole(widget.role);
+      _codeError = code == null || _code.text.trim() == code
+          ? null
+          : 'Wrong access code for ${widget.role.label}';
     });
     if ([
       _nameError,
       _emailError,
       _passwordError,
       _confirmError,
+      _codeError,
     ].any((e) => e != null)) {
       return;
     }
     setState(() => _busy = true);
-    await context.read<AppState>().signUp(name: _name.text, email: _email.text);
+    await context.read<AppState>().signUp(
+      name: _name.text,
+      email: _email.text,
+      role: widget.role,
+    );
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
+      MaterialPageRoute(
+        // Students fill in their academic profile; staff go straight to their app.
+        builder: (_) => widget.role == UserRole.student
+            ? const ProfileSetupScreen()
+            : homeForRole(widget.role),
+      ),
       (_) => false,
     );
   }
@@ -101,7 +120,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Start preparing for your placement journey.',
+                widget.role == UserRole.student
+                    ? 'Start preparing for your placement journey.'
+                    : 'Signing up as ${widget.role.label}.',
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   color: AppColors.textSecondary,
@@ -138,6 +159,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _confirm,
                 errorText: _confirmError,
               ),
+              if (widget.role != UserRole.student) ...[
+                const SizedBox(height: 16),
+                AppTextField(
+                  label: 'Access Code',
+                  hint: 'Given by your institution',
+                  controller: _code,
+                  errorText: _codeError,
+                ),
+              ],
               const SizedBox(height: 24),
               PrimaryButton(
                 label: 'Create Account',

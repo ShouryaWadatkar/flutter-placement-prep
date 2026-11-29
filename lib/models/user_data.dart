@@ -1,3 +1,5 @@
+import 'campus.dart';
+
 class UserProfile {
   final String name;
   final String email;
@@ -5,6 +7,7 @@ class UserProfile {
   final String course;
   final String year;
   final String branch;
+  final UserRole role;
 
   const UserProfile({
     required this.name,
@@ -13,6 +16,7 @@ class UserProfile {
     this.course = '',
     this.year = '',
     this.branch = '',
+    this.role = UserRole.student,
   });
 
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
@@ -35,6 +39,7 @@ class UserProfile {
     String? course,
     String? year,
     String? branch,
+    UserRole? role,
   }) => UserProfile(
     name: name ?? this.name,
     email: email ?? this.email,
@@ -42,6 +47,7 @@ class UserProfile {
     course: course ?? this.course,
     year: year ?? this.year,
     branch: branch ?? this.branch,
+    role: role ?? this.role,
   );
 
   Map<String, dynamic> toJson() => {
@@ -51,6 +57,7 @@ class UserProfile {
     'course': course,
     'year': year,
     'branch': branch,
+    'role': role.name,
   };
 
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
@@ -60,6 +67,7 @@ class UserProfile {
     course: j['course'] as String? ?? '',
     year: j['year'] as String? ?? '',
     branch: j['branch'] as String? ?? '',
+    role: UserRole.fromName(j['role'] as String?),
   );
 }
 

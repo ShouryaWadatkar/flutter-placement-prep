@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/campus.dart';
 import '../models/user_data.dart';
 
 /// App-wide state, saved on the device with SharedPreferences.
@@ -15,16 +16,25 @@ class AppState extends ChangeNotifier {
 
   final SharedPreferences _prefs;
 
+  /// Shared with [CampusStore] so both read the same saved data.
+  SharedPreferences get prefs => _prefs;
+
   static const _kOnboarding = 'onboardingSeen';
   static const _kCurrentUser = 'currentUser';
   static String _kProfile(String email) => 'user:$email:profile';
   static String _kAttempts(String email) => 'user:$email:attempts';
+  static const _kAccounts = 'accounts';
+
+  /// Written by admins in [CampusStore]: email -> role name, and blocked emails.
+  static const kRoleOverrides = 'campus:roles';
+  static const kDeactivated = 'campus:deactivated';
 
   bool onboardingSeen = false;
   UserProfile? profile;
   List<QuizAttempt> attempts = [];
 
   bool get isLoggedIn => profile != null;
+  UserRole get role => profile?.role ?? UserRole.student;
 
   static Future<AppState> load() async {
     final state = AppState._(await SharedPreferences.getInstance());
@@ -35,7 +45,12 @@ class AppState extends ChangeNotifier {
   void _restore() {
     onboardingSeen = _prefs.getBool(_kOnboarding) ?? false;
     final email = _prefs.getString(_kCurrentUser);
-    if (email != null) _loadUser(email);
+    if (email == null) return;
+    if (isDeactivated(email)) {
+      _prefs.remove(_kCurrentUser);
+      return;
+    }
+    _loadUser(email);
   }
 
   void _loadUser(String email) {
@@ -43,6 +58,10 @@ class AppState extends ChangeNotifier {
     profile = p == null
         ? UserProfile(name: _nameFromEmail(email), email: email)
         : UserProfile.fromJson(jsonDecode(p));
+    final override = _roleOverrides()[email];
+    if (override != null) {
+      profile = profile!.copyWith(role: UserRole.fromName(override));
+    }
     final a = _prefs.getString(_kAttempts(email));
     attempts = a == null
         ? []
@@ -72,23 +91,37 @@ class AppState extends ChangeNotifier {
     await _prefs.setBool(_kOnboarding, true);
   }
 
-  Future<void> signUp({required String name, required String email}) async {
+  Future<void> signUp({
+    required String name,
+    required String email,
+    UserRole role = UserRole.student,
+  }) async {
     email = email.trim().toLowerCase();
     await _prefs.setString(_kCurrentUser, email);
+    await _registerAccount(email);
+    // A fresh sign-up sets the role; drop any older admin override for this email.
+    final overrides = _roleOverrides()..remove(email);
+    await _prefs.setString(kRoleOverrides, jsonEncode(overrides));
     _loadUser(email);
-    profile = profile!.copyWith(name: name.trim());
+    profile = profile!.copyWith(name: name.trim(), role: role);
     await _saveProfile();
     await completeOnboarding();
     notifyListeners();
   }
 
-  Future<void> logIn(String email) async {
+  /// Returns an error message instead of logging in when the account is blocked.
+  Future<String?> logIn(String email) async {
     email = email.trim().toLowerCase();
+    if (isDeactivated(email)) {
+      return 'This account has been deactivated. Contact your placement office.';
+    }
     await _prefs.setString(_kCurrentUser, email);
+    await _registerAccount(email);
     _loadUser(email);
     await _saveProfile();
     await completeOnboarding();
     notifyListeners();
+    return null;
   }
 
   Future<void> logOut() async {
@@ -111,6 +144,53 @@ class AppState extends ChangeNotifier {
     if (p != null) {
       await _prefs.setString(_kProfile(p.email), jsonEncode(p.toJson()));
     }
+  }
+
+  // ─── Accounts on this device (read by staff screens) ─────────────────────
+
+  bool isDeactivated(String email) =>
+      (_prefs.getStringList(kDeactivated) ?? const []).contains(
+        email.trim().toLowerCase(),
+      );
+
+  Map<String, String> _roleOverrides() {
+    final raw = _prefs.getString(kRoleOverrides);
+    return raw == null ? {} : Map<String, String>.from(jsonDecode(raw) as Map);
+  }
+
+  Future<void> _registerAccount(String email) async {
+    final list = _prefs.getStringList(_kAccounts) ?? [];
+    if (!list.contains(email)) {
+      await _prefs.setStringList(_kAccounts, [...list, email]);
+    }
+  }
+
+  /// Every account that has signed in on this device, with its quiz history.
+  List<(UserProfile, List<QuizAttempt>)> localAccounts() {
+    return [
+      for (final email in _prefs.getStringList(_kAccounts) ?? const <String>[])
+        (_readProfile(email), _readAttempts(email)),
+    ];
+  }
+
+  UserProfile _readProfile(String email) {
+    final p = _prefs.getString(_kProfile(email));
+    final profile = p == null
+        ? UserProfile(name: _nameFromEmail(email), email: email)
+        : UserProfile.fromJson(jsonDecode(p));
+    final override = _roleOverrides()[email];
+    return override == null
+        ? profile
+        : profile.copyWith(role: UserRole.fromName(override));
+  }
+
+  List<QuizAttempt> _readAttempts(String email) {
+    final a = _prefs.getString(_kAttempts(email));
+    return a == null
+        ? []
+        : (jsonDecode(a) as List)
+              .map((e) => QuizAttempt.fromJson(e as Map<String, dynamic>))
+              .toList();
   }
 
   // ─── Remembered quiz settings ────────────────────────────────────────────

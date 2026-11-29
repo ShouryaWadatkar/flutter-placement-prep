@@ -6,6 +6,7 @@ import 'package:placement_prep/models/questions.dart';
 import 'package:placement_prep/screens/coding_quiz_screen.dart';
 import 'package:placement_prep/screens/login_screen.dart';
 import 'package:placement_prep/state/app_state.dart';
+import 'package:placement_prep/state/campus_store.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,8 +15,11 @@ Future<AppState> freshState([Map<String, Object> prefs = const {}]) async {
   return AppState.load();
 }
 
-Widget wrap(AppState state, Widget child) => ChangeNotifierProvider.value(
-  value: state,
+Widget wrap(AppState state, Widget child) => MultiProvider(
+  providers: [
+    ChangeNotifierProvider.value(value: state),
+    ChangeNotifierProvider(create: (_) => CampusStore(state)),
+  ],
   child: MaterialApp(home: child),
 );
 

@@ -4,9 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'core/theme.dart';
 import 'screens/login_screen.dart';
-import 'screens/main_shell.dart';
+import 'screens/role_home.dart';
 import 'screens/onboarding_screen.dart';
 import 'state/app_state.dart';
+import 'state/campus_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,7 +20,13 @@ Future<void> main() async {
     ),
   );
   runApp(
-    ChangeNotifierProvider.value(value: state, child: const PlacementPrepApp()),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: state),
+        ChangeNotifierProvider(create: (_) => CampusStore(state)),
+      ],
+      child: const PlacementPrepApp(),
+    ),
   );
 }
 
@@ -78,7 +85,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   static Widget _startScreen(AppState state) {
-    if (state.isLoggedIn) return const MainShell();
+    if (state.isLoggedIn) return homeForRole(state.role);
     if (state.onboardingSeen) return const LoginScreen();
     return const OnboardingScreen();
   }

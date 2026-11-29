@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../models/questions.dart';
 import '../models/user_data.dart';
 import '../state/app_state.dart';
+import '../state/campus_store.dart';
+import 'staff/notices_screen.dart';
 import 'test_setup_screen.dart';
 import 'coding_practice_setup_screen.dart';
 import 'performance_analytics_screen.dart';
@@ -30,6 +32,7 @@ class HomeScreen extends StatelessWidget {
     final streak = state.streakDays();
     final today = state.questionsToday();
     final last = state.attempts.isEmpty ? null : state.attempts.first;
+    final notices = context.watch<CampusStore>().announcements;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -496,6 +499,23 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              // Notices from the placement office
+              if (notices.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(
+                  'From the Placement Office',
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                for (final n in notices.take(2)) ...[
+                  NoticeCard(notice: n),
+                  const SizedBox(height: 12),
+                ],
+              ],
               const SizedBox(height: 24),
             ],
           ),
