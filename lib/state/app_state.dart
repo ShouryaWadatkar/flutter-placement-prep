@@ -3,15 +3,18 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/cloud.dart';
 import '../models/campus.dart';
 import '../models/resume.dart';
 import '../models/user_data.dart';
 
 /// App-wide state, saved on the device with SharedPreferences.
 ///
-/// There is no backend: accounts are local to this device, and each email
-/// address gets its own profile and quiz history. Passwords are checked for
-/// format only and never stored.
+/// When Firebase is connected ([Cloud.instance]), accounts are real Firebase
+/// accounts and every change is also saved to Firestore, so it follows the
+/// user to other devices and staff can see it. Without Firebase (tests, or no
+/// connection at start-up) accounts are local to this device and passwords
+/// are checked for format only.
 class AppState extends ChangeNotifier {
   AppState._(this._prefs);
 
@@ -92,12 +95,26 @@ class AppState extends ChangeNotifier {
     await _prefs.setBool(_kOnboarding, true);
   }
 
-  Future<void> signUp({
+  /// Returns an error message, or null when the account was created.
+  Future<String?> signUp({
     required String name,
     required String email,
     UserRole role = UserRole.student,
+    String? password,
+    String accessCode = '',
   }) async {
     email = email.trim().toLowerCase();
+    final cloud = Cloud.instance;
+    if (cloud != null && password != null) {
+      final error = await cloud.signUp(
+        name: name.trim(),
+        email: email,
+        password: password,
+        role: role,
+        accessCode: accessCode.trim(),
+      );
+      if (error != null) return error;
+    }
     await _prefs.setString(_kCurrentUser, email);
     await _registerAccount(email);
     // A fresh sign-up sets the role; drop any older admin override for this email.
@@ -108,24 +125,109 @@ class AppState extends ChangeNotifier {
     await _saveProfile();
     await completeOnboarding();
     notifyListeners();
+    return null;
   }
 
-  /// Returns an error message instead of logging in when the account is blocked.
-  Future<String?> logIn(String email) async {
+  /// Returns an error message instead of logging in when the account is
+  /// blocked or (with Firebase) the password is wrong.
+  Future<String?> logIn(String email, {String? password}) async {
     email = email.trim().toLowerCase();
-    if (isDeactivated(email)) {
+    final cloud = Cloud.instance;
+    Map<String, dynamic>? remote;
+    if (cloud != null && password != null) {
+      final (data, error) = await cloud.logIn(email, password);
+      if (error != null) return error;
+      remote = data;
+    } else if (isDeactivated(email)) {
       return 'This account has been deactivated. Contact your placement office.';
     }
     await _prefs.setString(_kCurrentUser, email);
     await _registerAccount(email);
     _loadUser(email);
+    if (remote != null) {
+      // The cloud copy wins: the account may have been used on another device.
+      final overrides = _roleOverrides()..remove(email);
+      await _prefs.setString(kRoleOverrides, jsonEncode(overrides));
+      String? text(String k) {
+        final v = remote![k];
+        return v is String && v.isNotEmpty ? v : null;
+      }
+
+      profile = profile!.copyWith(
+        name: text('name'),
+        role: UserRole.fromName(remote['role'] as String?),
+        college: text('college'),
+        course: text('course'),
+        year: text('year'),
+        branch: text('branch'),
+      );
+      await _pullFromCloud();
+    }
     await _saveProfile();
     await completeOnboarding();
     notifyListeners();
     return null;
   }
 
+  /// Copies the signed-in user's quizzes and resume from Firestore to the device.
+  Future<void> _pullFromCloud() async {
+    final cloud = Cloud.instance;
+    final p = profile;
+    if (cloud == null || p == null) return;
+    try {
+      final remote = await cloud.loadAttempts().timeout(
+        const Duration(seconds: 10),
+      );
+      if (remote.isNotEmpty || attempts.isEmpty) {
+        attempts = remote;
+        await _prefs.setString(
+          _kAttempts(p.email),
+          jsonEncode(attempts.map((a) => a.toJson()).toList()),
+        );
+      }
+      final r = await cloud.loadResume().timeout(const Duration(seconds: 10));
+      if (r != null) {
+        await _prefs.setString(
+          'user:${p.email}:resume',
+          jsonEncode(r.toJson()),
+        );
+      }
+    } catch (_) {
+      // Offline: keep what is on the device.
+    }
+  }
+
+  /// Refreshes from Firestore when the app opens with a signed-in user.
+  Future<void> syncOnStart() async {
+    final cloud = Cloud.instance;
+    final p = profile;
+    if (cloud == null || p == null) return;
+    if (cloud.auth.currentUser?.email?.toLowerCase() != p.email) return;
+    await _pullFromCloud();
+    notifyListeners();
+  }
+
+  /// Returns an error message, or null when the reset email was sent.
+  Future<String?> sendPasswordReset(String email) async {
+    final cloud = Cloud.instance;
+    if (cloud == null) return 'Password reset needs an internet connection.';
+    return cloud.sendPasswordReset(email.trim().toLowerCase());
+  }
+
+  /// Runs a cloud write without blocking the UI; failures stay local-only.
+  static void _push(Future<void> Function(Cloud c) write) {
+    final c = Cloud.instance;
+    if (c == null || c.uid == null) return;
+    write(c).catchError((_) {});
+  }
+
   Future<void> logOut() async {
+    final cloud = Cloud.instance;
+    if (cloud != null) {
+      try {
+        await cloud.logOut();
+      } catch (_) {}
+    }
     await _prefs.remove(_kCurrentUser);
     profile = null;
     attempts = [];
@@ -137,6 +239,8 @@ class AppState extends ChangeNotifier {
       email: profile!.email,
     ); // email is the account key
     await _saveProfile();
+    final p = profile!;
+    _push((c) => c.saveProfile(p));
     notifyListeners();
   }
 
@@ -208,10 +312,12 @@ class AppState extends ChangeNotifier {
   Future<void> saveResume(ResumeData r) async {
     final p = profile;
     if (p == null) return;
+    final saved = r.copyWith(updated: DateTime.now());
     await _prefs.setString(
       'user:${p.email}:resume',
-      jsonEncode(r.copyWith(updated: DateTime.now()).toJson()),
+      jsonEncode(saved.toJson()),
     );
+    _push((c) => c.saveResume(saved));
     notifyListeners();
   }
 
@@ -238,7 +344,24 @@ class AppState extends ChangeNotifier {
         jsonEncode(attempts.map((a) => a.toJson()).toList()),
       );
     }
+    final summary = scoreSummary(attempts);
+    _push((c) => c.addAttempt(attempt, summary));
     notifyListeners();
+  }
+
+  /// What staff screens show for a student: average scores and weak topics.
+  static Map<String, dynamic> scoreSummary(List<QuizAttempt> list) {
+    final tests = list.where((a) => a.kind == AttemptKind.test).toList();
+    final coding = list.where((a) => a.kind == AttemptKind.coding).toList();
+    return {
+      'aptitude': tests.isEmpty ? null : averagePercent(tests),
+      'coding': coding.isEmpty ? null : averagePercent(coding),
+      'quizzes': list.length,
+      'lastActive': list.isEmpty ? null : list.first.date.toIso8601String(),
+      'weakTopics': topicStatsOf(
+        list,
+      ).where((t) => t.accuracy < 0.7).take(3).map((t) => t.topic).toList(),
+    };
   }
 
   List<QuizAttempt> attemptsOf(AttemptKind kind) =>

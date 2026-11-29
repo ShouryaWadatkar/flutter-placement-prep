@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_emailError != null || _passwordError != null) return;
     setState(() => _busy = true);
     final state = context.read<AppState>();
-    final error = await state.logIn(_email.text);
+    final error = await state.logIn(_email.text, password: _password.text);
     if (!mounted) return;
     if (error != null) {
       setState(() => _busy = false);

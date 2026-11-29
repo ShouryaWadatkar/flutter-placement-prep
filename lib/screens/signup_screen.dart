@@ -57,12 +57,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
     setState(() => _busy = true);
-    await context.read<AppState>().signUp(
+    final error = await context.read<AppState>().signUp(
       name: _name.text,
       email: _email.text,
       role: widget.role,
+      password: _password.text,
+      accessCode: _code.text,
     );
     if (!mounted) return;
+    if (error != null) {
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(

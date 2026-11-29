@@ -15,6 +15,8 @@ enum UserRole {
 
 /// One account as seen by staff: a student with their scores, or a staff member.
 class CampusUser {
+  /// Firebase user id; empty for demo and device-only accounts.
+  final String uid;
   final String email;
   final String name;
   final UserRole role;
@@ -36,6 +38,7 @@ class CampusUser {
   final bool demo;
 
   const CampusUser({
+    this.uid = '',
     required this.email,
     required this.name,
     this.role = UserRole.student,
@@ -59,6 +62,7 @@ class CampusUser {
   }
 
   CampusUser copyWith({UserRole? role, bool? active}) => CampusUser(
+    uid: uid,
     email: email,
     name: name,
     role: role ?? this.role,

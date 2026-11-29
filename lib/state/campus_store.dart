@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/cloud.dart';
 import '../data/demo_campus.dart';
 import '../data/question_bank.dart';
 import '../models/campus.dart';
@@ -13,8 +15,9 @@ import 'app_state.dart';
 /// Campus-wide data for the Placement Officer and Admin apps: students,
 /// drives, notices, roles and question-bank edits.
 ///
-/// Without a server this is demo data plus accounts that signed in on this
-/// device. Everything staff change is saved on the device.
+/// With Firebase, drives, notices and question edits come live from Firestore
+/// (cached on the device) and staff see every real account. Without it this
+/// is demo data plus accounts that signed in on this device.
 class CampusStore extends ChangeNotifier {
   CampusStore(this._app) : _prefs = _app.prefs {
     _drives =
@@ -24,9 +27,115 @@ class CampusStore extends ChangeNotifier {
         _readList('campus:notes', Announcement.fromJson) ??
         DemoCampus.announcements();
     _pushOverlay();
+    final cloud = Cloud.instance;
+    if (cloud != null) {
+      _authSub = cloud.auth.authStateChanges().listen(
+        (u) => _syncCloud(cloud, u != null),
+      );
+      _app.addListener(_onAppChanged);
+    }
   }
 
   final AppState _app;
+  StreamSubscription<Object?>? _authSub;
+  final _subs = <StreamSubscription<Object?>>[];
+  StreamSubscription<Object?>? _usersSub;
+
+  /// Every account in Firestore; empty until a staff member is signed in.
+  List<CampusUser> _cloudUsers = [];
+
+  void _syncCloud(Cloud cloud, bool signedIn) {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _subs.clear();
+    _usersSub?.cancel();
+    _usersSub = null;
+    _cloudUsers = [];
+    if (!signedIn) return;
+    _subs
+      ..add(
+        cloud.drives().listen((list) {
+          _drives = list;
+          _cache('campus:drives', list.map((e) => e.toJson()));
+        }, onError: (_) {}),
+      )
+      ..add(
+        cloud.notices().listen((list) {
+          _notes = list;
+          _cache('campus:notes', list.map((e) => e.toJson()));
+        }, onError: (_) {}),
+      )
+      ..add(cloud.questionEdits().listen(_applyEdits, onError: (_) {}));
+    _onAppChanged();
+  }
+
+  /// Staff can read every account; start listening once the role is known.
+  void _onAppChanged() {
+    final cloud = Cloud.instance;
+    if (cloud == null || cloud.uid == null) return;
+    final staff = _app.isLoggedIn && _app.role != UserRole.student;
+    if (staff && _usersSub == null) {
+      _usersSub = cloud.users().listen((list) {
+        _cloudUsers = list;
+        notifyListeners();
+      }, onError: (_) {});
+    } else if (!staff && _usersSub != null) {
+      _usersSub!.cancel();
+      _usersSub = null;
+      _cloudUsers = [];
+    }
+  }
+
+  void _applyEdits(List<Map<String, dynamic>> edits) {
+    final apt = <String, dynamic>{}, code = <String, dynamic>{};
+    final deleted = <String>[];
+    for (final e in edits) {
+      final id = e['id'] as String;
+      switch (e['kind']) {
+        case 'aptitude':
+          apt[id] = e['question'];
+        case 'coding':
+          code[id] = e['question'];
+        case 'deleted':
+          deleted.add(id);
+      }
+    }
+    _prefs
+      ..setString('campus:q:aptitude', jsonEncode(apt))
+      ..setString('campus:q:coding', jsonEncode(code))
+      ..setStringList('campus:q:deleted', deleted);
+    _pushOverlay();
+    notifyListeners();
+  }
+
+  void _cache(String key, Iterable<Map<String, dynamic>> items) {
+    _prefs.setString(key, jsonEncode(items.toList()));
+    notifyListeners();
+  }
+
+  /// Sends a staff change to Firestore; the live listeners update the lists.
+  static Future<void> _send(Future<void> Function(Cloud c) write) async {
+    final c = Cloud.instance;
+    if (c == null || c.uid == null) return;
+    try {
+      await write(c).timeout(const Duration(seconds: 10));
+    } catch (_) {
+      // Offline: the device copy is already saved and Firestore retries.
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _usersSub?.cancel();
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _app.removeListener(_onAppChanged);
+    super.dispose();
+  }
+
   final SharedPreferences _prefs;
   late List<PlacementDrive> _drives;
   late List<Announcement> _notes;
@@ -42,11 +151,15 @@ class CampusStore extends ChangeNotifier {
     final local = {
       for (final (p, a) in _app.localAccounts()) p.email: _fromLocal(p, a),
     };
+    final cloud = {for (final u in _cloudUsers) u.email: u};
     return [
         for (final u in _demoUsers)
-          if (!local.containsKey(u.email)) u,
-        ...local.values,
+          if (!local.containsKey(u.email) && !cloud.containsKey(u.email)) u,
+        for (final u in local.values)
+          if (!cloud.containsKey(u.email)) u,
+        ...cloud.values,
       ].map((u) {
+        if (u.uid.isNotEmpty) return u; // Firestore already has role and status
         final role = roles[u.email];
         return u.copyWith(
           role: role == null ? null : UserRole.fromName(role),
@@ -85,13 +198,20 @@ class CampusStore extends ChangeNotifier {
     return raw == null ? {} : Map<String, String>.from(jsonDecode(raw) as Map);
   }
 
+  String _uidOf(String email) =>
+      _cloudUsers.where((u) => u.email == email).firstOrNull?.uid ?? '';
+
   Future<void> setRole(String email, UserRole role) async {
+    final uid = _uidOf(email);
+    if (uid.isNotEmpty) await _send((c) => c.setRole(uid, role));
     final m = _roleOverrides..[email] = role.name;
     await _prefs.setString(AppState.kRoleOverrides, jsonEncode(m));
     notifyListeners();
   }
 
   Future<void> setActive(String email, bool active) async {
+    final uid = _uidOf(email);
+    if (uid.isNotEmpty) await _send((c) => c.setActive(uid, active));
     final set = (_prefs.getStringList(AppState.kDeactivated) ?? []).toSet();
     active ? set.remove(email) : set.add(email);
     await _prefs.setStringList(AppState.kDeactivated, set.toList());
@@ -113,11 +233,13 @@ class CampusStore extends ChangeNotifier {
   Future<void> saveDrive(PlacementDrive d) async {
     _drives = [..._drives.where((x) => x.id != d.id), d];
     await _writeList('campus:drives', _drives.map((e) => e.toJson()));
+    await _send((c) => c.saveDrive(d));
   }
 
   Future<void> deleteDrive(String id) async {
     _drives = _drives.where((x) => x.id != id).toList();
     await _writeList('campus:drives', _drives.map((e) => e.toJson()));
+    await _send((c) => c.deleteDrive(id));
   }
 
   // ─── Announcements ───────────────────────────────────────────────────────
@@ -132,11 +254,13 @@ class CampusStore extends ChangeNotifier {
   Future<void> saveAnnouncement(Announcement n) async {
     _notes = [..._notes.where((x) => x.id != n.id), n];
     await _writeList('campus:notes', _notes.map((e) => e.toJson()));
+    await _send((c) => c.saveNotice(n));
   }
 
   Future<void> deleteAnnouncement(String id) async {
     _notes = _notes.where((x) => x.id != id).toList();
     await _writeList('campus:notes', _notes.map((e) => e.toJson()));
+    await _send((c) => c.deleteNotice(id));
   }
 
   // ─── Question bank edits ─────────────────────────────────────────────────
@@ -149,6 +273,7 @@ class CampusStore extends ChangeNotifier {
       jsonEncode(map.map((k, v) => MapEntry(k, v.toJson()))),
     );
     await _restoreIfDeleted(q.id);
+    await _send((c) => c.saveAptitude(q));
   }
 
   Future<void> saveCoding(CodingQuestion q) async {
@@ -159,6 +284,7 @@ class CampusStore extends ChangeNotifier {
       jsonEncode(map.map((k, v) => MapEntry(k, v.toJson()))),
     );
     await _restoreIfDeleted(q.id);
+    await _send((c) => c.saveCoding(q));
   }
 
   Future<void> deleteQuestion(String id) async {
@@ -167,6 +293,7 @@ class CampusStore extends ChangeNotifier {
     await _prefs.setStringList('campus:q:deleted', set.toList());
     _pushOverlay();
     notifyListeners();
+    await _send((c) => c.deleteQuestion(id));
   }
 
   Future<void> _restoreIfDeleted(String id) async {
