@@ -350,7 +350,7 @@ class _CodingPracticeSetupScreenState extends State<CodingPracticeSetupScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildBulletPoint('Up to 10 questions'),
+                          _buildBulletPoint('10 Questions'),
                           const SizedBox(height: 8),
                           _buildBulletPoint('+1 for every correct answer'),
                           const SizedBox(height: 8),

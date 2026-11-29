@@ -92,6 +92,23 @@ void main() {
       }
     });
 
+    test('every mode and language has a full 10-question quiz', () async {
+      for (final mode in CodingMode.values) {
+        for (final lang in ['Python', 'Java', 'C++', 'C#']) {
+          final qs = await bank.coding(mode: mode, language: lang, count: 10);
+          expect(qs.length, 10, reason: '${mode.label} / $lang');
+        }
+      }
+    });
+
+    test('every question has a topic and a unique id', () async {
+      final all = await bank.allCoding();
+      expect(all.every((q) => q.topic.isNotEmpty), isTrue);
+      expect(all.map((q) => q.id).toSet().length, all.length);
+      final apt = await bank.allAptitude();
+      expect(apt.map((q) => q.id).toSet().length, apt.length);
+    });
+
     test('unknown language falls back to all languages', () async {
       expect(
         await bank.coding(mode: CodingMode.debugging, language: 'Rust'),
