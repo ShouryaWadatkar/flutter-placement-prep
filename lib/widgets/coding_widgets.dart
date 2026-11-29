@@ -700,10 +700,14 @@ class CodingTipCard extends StatelessWidget {
 class ArrangeResultCard extends StatelessWidget {
   final bool correct;
   final String explanation;
+
+  /// Shown when the student's order was wrong.
+  final List<String>? correctOrder;
   const ArrangeResultCard({
     super.key,
     required this.correct,
     required this.explanation,
+    this.correctOrder,
   });
 
   @override
@@ -741,9 +745,7 @@ class ArrangeResultCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            correct
-                                ? 'Correct Order!'
-                                : 'Not quite — here is the right order',
+                            correct ? 'Correct Order!' : 'Not quite',
                             style: GoogleFonts.inter(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -759,6 +761,48 @@ class ArrangeResultCard extends StatelessWidget {
                               color: AppColors.textSecondary,
                             ),
                           ),
+                          if (!correct && correctOrder != null) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              'Correct order',
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: CodingColors.codeBg,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: CodingColors.codeBorder,
+                                ),
+                              ),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Text(
+                                  [
+                                    for (
+                                      var i = 0;
+                                      i < correctOrder!.length;
+                                      i++
+                                    )
+                                      '${i + 1}  ${correctOrder![i]}',
+                                  ].join('\n'),
+                                  style: _mono(
+                                    fontSize: 13,
+                                    height: 1.6,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

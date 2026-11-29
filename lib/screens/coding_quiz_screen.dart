@@ -398,7 +398,9 @@ class _CodingQuizScreenState extends State<CodingQuizScreen>
             Expanded(
               child: Text(
                 _checked
-                    ? 'Review the correct sequence below'
+                    ? (_lastCorrect
+                          ? 'Review your solved sequence below'
+                          : 'Your order — ✓ right place, ✗ wrong place')
                     : 'Drag blocks using the handles to put them in order',
                 style: GoogleFonts.inter(
                   fontSize: 12,
@@ -456,11 +458,15 @@ class _CodingQuizScreenState extends State<CodingQuizScreen>
           for (var i = 0; i < q.blocks.length; i++)
             ArrangeBlockTile(
               number: i + 1,
-              code: q.blocks[i],
+              code: _order[i],
               correct: _order[i] == q.blocks[i],
             ),
           const SizedBox(height: 8),
-          ArrangeResultCard(correct: _lastCorrect, explanation: q.explanation),
+          ArrangeResultCard(
+            correct: _lastCorrect,
+            explanation: q.explanation,
+            correctOrder: q.blocks,
+          ),
         ],
       ],
     );

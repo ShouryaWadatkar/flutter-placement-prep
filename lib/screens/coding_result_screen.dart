@@ -619,12 +619,13 @@ class _ReviewItem extends StatelessWidget {
           for (var i = 0; i < q.blocks.length; i++)
             ArrangeBlockTile(
               number: i + 1,
-              code: q.blocks[i],
+              code: (answer.order ?? q.blocks)[i],
               correct: answer.order != null && answer.order![i] == q.blocks[i],
             ),
           ArrangeResultCard(
             correct: answer.correct,
             explanation: q.explanation,
+            correctOrder: q.blocks,
           ),
         ] else ...[
           CodeSnippetCard(
