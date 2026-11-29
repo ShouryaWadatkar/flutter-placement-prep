@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
-import 'resume_preview_screen.dart';
+import 'package:provider/provider.dart';
+import '../state/app_state.dart';
 
 class ResumeDetailsScreen extends StatefulWidget {
   const ResumeDetailsScreen({super.key});
@@ -11,17 +12,41 @@ class ResumeDetailsScreen extends StatefulWidget {
 }
 
 class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
-  final _nameController = TextEditingController(text: 'Vishal Singh');
-  final _emailController = TextEditingController(text: 'vishal@example.com');
-  final _phoneController = TextEditingController(text: '+91 98765 43210');
-  final _locationController = TextEditingController(text: 'Bangalore, India');
-  final _linkedInController = TextEditingController(
-    text: 'linkedin.com/in/vishalsingh',
+  late final _resume = context.read<AppState>().resume;
+  late final _nameController = TextEditingController(text: _resume.name);
+  late final _emailController = TextEditingController(text: _resume.email);
+  late final _phoneController = TextEditingController(text: _resume.phone);
+  late final _locationController = TextEditingController(
+    text: _resume.location,
   );
-  final _gitHubController = TextEditingController(
-    text: 'github.com/vishalsingh',
+  late final _linkedInController = TextEditingController(
+    text: _resume.linkedIn,
   );
-  final _portfolioController = TextEditingController(text: 'vishalsingh.dev');
+  late final _gitHubController = TextEditingController(text: _resume.gitHub);
+  late final _portfolioController = TextEditingController(
+    text: _resume.portfolio,
+  );
+  late final _summaryController = TextEditingController(text: _resume.summary);
+
+  Future<void> _save() async {
+    await context.read<AppState>().saveResume(
+      _resume.copyWith(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        phone: _phoneController.text.trim(),
+        location: _locationController.text.trim(),
+        linkedIn: _linkedInController.text.trim(),
+        gitHub: _gitHubController.text.trim(),
+        portfolio: _portfolioController.text.trim(),
+        summary: _summaryController.text.trim(),
+      ),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Personal information saved')));
+    Navigator.pop(context);
+  }
 
   @override
   void dispose() {
@@ -32,6 +57,7 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
     _linkedInController.dispose();
     _gitHubController.dispose();
     _portfolioController.dispose();
+    _summaryController.dispose();
     super.dispose();
   }
 
@@ -75,7 +101,7 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'STEP 1 OF 5',
+                      'STEP 1 OF 6',
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -163,6 +189,29 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
                       icon: Icons.language_rounded,
                       controller: _portfolioController,
                     ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Professional Summary',
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _summaryController,
+                      minLines: 3,
+                      maxLines: 6,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
+                      decoration: const InputDecoration(
+                        hintText:
+                            '2–3 sentences: who you are, your strengths and the role you want.',
+                      ),
+                    ),
                     const SizedBox(height: 24),
                   ],
                 ),
@@ -180,14 +229,7 @@ class _ResumeDetailsScreenState extends State<ResumeDetailsScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ResumePreviewScreen(),
-                      ),
-                    );
-                  },
+                  onPressed: _save,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     elevation: 0,

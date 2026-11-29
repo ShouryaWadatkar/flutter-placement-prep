@@ -1,12 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:provider/provider.dart';
+import '../data/resume_pdf.dart';
+import '../models/resume.dart';
+import '../state/app_state.dart';
 
 class ResumePreviewScreen extends StatelessWidget {
   const ResumePreviewScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = context.watch<AppState>().resume;
+    final contact = [
+      r.email,
+      r.phone,
+      r.location,
+    ].where((x) => x.isNotEmpty).join(' • ');
+    final links = [
+      r.linkedIn,
+      r.gitHub,
+      r.portfolio,
+    ].where((x) => x.isNotEmpty).join(' • ');
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -60,18 +78,21 @@ class ResumePreviewScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Icon(
-                      Icons.share_outlined,
-                      size: 20,
-                      color: AppColors.textPrimary,
+                  GestureDetector(
+                    onTap: () => _exportPdf(context, r),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: const Icon(
+                        Icons.share_outlined,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -109,7 +130,10 @@ class ResumePreviewScreen extends StatelessWidget {
                             child: Column(
                               children: [
                                 Text(
-                                  'VISHAL SINGH',
+                                  r.name.isEmpty
+                                      ? 'YOUR NAME'
+                                      : r.name.toUpperCase(),
+                                  textAlign: TextAlign.center,
                                   style: GoogleFonts.inter(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w800,
@@ -117,150 +141,149 @@ class ResumePreviewScreen extends StatelessWidget {
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'vishal@example.com • +91 98765 43210 • Bangalore, India',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11,
-                                    color: AppColors.textSecondary,
+                                if (contact.isNotEmpty) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    contact,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'linkedin.com/in/vishalsingh • github.com/vishalsingh',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
+                                ],
+                                if (links.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    links,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
                             ),
                           ),
                           const SizedBox(height: 16),
                           const Divider(color: AppColors.border, height: 1),
                           const SizedBox(height: 16),
-
-                          // Professional Summary
-                          _buildSectionHeader(
-                            Icons.person_outline_rounded,
-                            'PROFESSIONAL SUMMARY',
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Dedicated Computer Science student with strong foundations in Data Structures, Algorithms, and Software Engineering.',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              height: 1.4,
-                              color: AppColors.textSecondary,
+                          if (r.summary.isNotEmpty) ...[
+                            _buildSectionHeader(
+                              Icons.person_outline_rounded,
+                              'PROFESSIONAL SUMMARY',
                             ),
-                          ),
-                          const SizedBox(height: 18),
-
-                          // Education
-                          _buildSectionHeader(
-                            Icons.school_outlined,
-                            'EDUCATION',
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'B.Tech in Computer Science & Engineering',
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                            const SizedBox(height: 6),
+                            Text(
+                              r.summary,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                height: 1.4,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'CGPA 8.8 / 10',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
+                            const SizedBox(height: 18),
+                          ],
+                          if (r.education.isNotEmpty) ...[
+                            _buildSectionHeader(
+                              Icons.school_outlined,
+                              'EDUCATION',
                             ),
-                          ),
-                          const SizedBox(height: 18),
-
-                          // Skills
-                          _buildSectionHeader(Icons.code_rounded, 'SKILLS'),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children:
+                            const SizedBox(height: 6),
+                            for (final e in r.education) ...[
+                              Text(
+                                e.title,
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
                                 [
-                                  'Python',
-                                  'Java',
-                                  'C++',
-                                  'SQL',
-                                  'Git',
-                                  'REST APIs',
-                                ].map((skill) {
-                                  return Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
+                                  e.subtitle,
+                                  e.period,
+                                ].where((x) => x.isNotEmpty).join(' · '),
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                            const SizedBox(height: 10),
+                          ],
+                          if (r.skills.isNotEmpty) ...[
+                            _buildSectionHeader(Icons.code_rounded, 'SKILLS'),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: r.skills.map((skill) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF1F1F1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    skill,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textPrimary,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF1F1F1),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      skill,
-                                      style: GoogleFonts.inter(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                          ),
-                          const SizedBox(height: 18),
-
-                          // Projects
-                          _buildSectionHeader(
-                            Icons.folder_open_rounded,
-                            'PROJECTS',
-                          ),
-                          const SizedBox(height: 8),
-                          _buildProjectItem(
-                            title: 'Placement Prep Mobile Suite',
-                            description:
-                                'Comprehensive offline-first learning system designed for algorithmic preparation and interactive mock assessments.',
-                          ),
-                          const SizedBox(height: 12),
-                          _buildProjectItem(
-                            title: 'Real-time Quiz Engine',
-                            description:
-                                'High-concurrency distributed engine handling synchronized multi-participant evaluation sessions.',
-                          ),
-                          const SizedBox(height: 18),
-
-                          // Certifications
-                          _buildSectionHeader(
-                            Icons.verified_outlined,
-                            'CERTIFICATIONS',
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Data Structures Specialization',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Issued by Coursera & UC San Diego',
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
+                            const SizedBox(height: 18),
+                          ],
+                          for (final (icon, title, list) in [
+                            (
+                              Icons.work_outline_rounded,
+                              'EXPERIENCE',
+                              r.experience,
                             ),
-                          ),
+                            (Icons.folder_open_rounded, 'PROJECTS', r.projects),
+                            (
+                              Icons.verified_outlined,
+                              'CERTIFICATIONS',
+                              r.certifications,
+                            ),
+                          ])
+                            if (list.isNotEmpty) ...[
+                              _buildSectionHeader(icon, title),
+                              const SizedBox(height: 8),
+                              for (final e in list) ...[
+                                _buildProjectItem(
+                                  title: [
+                                    e.title,
+                                    if (e.period.isNotEmpty) e.period,
+                                  ].join(' · '),
+                                  description: [
+                                    if (e.subtitle.isNotEmpty) e.subtitle,
+                                    ...e.bullets,
+                                  ].join('\n'),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              const SizedBox(height: 6),
+                            ],
+                          if (r.score.value < 40)
+                            Text(
+                              'Add more sections in the Resume Builder to fill your resume.',
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -331,13 +354,7 @@ class ResumePreviewScreen extends StatelessWidget {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton.icon(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Resume PDF saved and downloaded!'),
-                            ),
-                          );
-                        },
+                        onPressed: () => _exportPdf(context, r),
                         icon: const Icon(
                           Icons.save_outlined,
                           size: 18,
@@ -368,6 +385,37 @@ class ResumePreviewScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Builds the PDF and opens the share sheet (save to Files, Drive, email, WhatsApp…).
+  static Future<void> _exportPdf(BuildContext context, ResumeData r) async {
+    if (r.name.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Add your name in Personal Information first.'),
+        ),
+      );
+      return;
+    }
+    try {
+      final bytes = await buildResumePdf(r);
+      final name =
+          '${r.name.trim().replaceAll(RegExp(r'\s+'), '_')}_Resume.pdf';
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/$name');
+      await file.writeAsBytes(bytes);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/pdf')],
+          subject: '${r.name} - Resume',
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not create the PDF: $e')));
+    }
   }
 
   Widget _buildSectionHeader(IconData icon, String title) {

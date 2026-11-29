@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/campus.dart';
+import '../models/resume.dart';
 import '../models/user_data.dart';
 
 /// App-wide state, saved on the device with SharedPreferences.
@@ -191,6 +192,27 @@ class AppState extends ChangeNotifier {
         : (jsonDecode(a) as List)
               .map((e) => QuizAttempt.fromJson(e as Map<String, dynamic>))
               .toList();
+  }
+
+  // ─── Resume ──────────────────────────────────────────────────────────────
+
+  /// The signed-in user's resume; a new one starts with their name and email.
+  ResumeData get resume {
+    final p = profile;
+    if (p == null) return const ResumeData();
+    final raw = _prefs.getString('user:${p.email}:resume');
+    if (raw == null) return ResumeData(name: p.name, email: p.email);
+    return ResumeData.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  Future<void> saveResume(ResumeData r) async {
+    final p = profile;
+    if (p == null) return;
+    await _prefs.setString(
+      'user:${p.email}:resume',
+      jsonEncode(r.copyWith(updated: DateTime.now()).toJson()),
+    );
+    notifyListeners();
   }
 
   // ─── Remembered quiz settings ────────────────────────────────────────────

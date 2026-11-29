@@ -3,56 +3,37 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import 'resume_details_screen.dart';
 import 'resume_preview_screen.dart';
+import 'resume_section_screen.dart';
+import 'package:provider/provider.dart';
+import '../models/resume.dart';
+import '../state/app_state.dart';
 
 class ResumeBuilderScreen extends StatelessWidget {
   const ResumeBuilderScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final resume = context.watch<AppState>().resume;
+    const icons = {
+      ResumeSection.personal: Icons.person_outline_rounded,
+      ResumeSection.education: Icons.school_outlined,
+      ResumeSection.skills: Icons.bolt_rounded,
+      ResumeSection.experience: Icons.work_outline_rounded,
+      ResumeSection.projects: Icons.folder_open_rounded,
+      ResumeSection.certifications: Icons.verified_outlined,
+    };
     final sections = [
-      (
-        icon: Icons.person_outline_rounded,
-        title: 'Personal Information',
-        status: 'Complete',
-        isComplete: true,
-        isInProgress: false,
-      ),
-      (
-        icon: Icons.school_outlined,
-        title: 'Education',
-        status: 'Complete',
-        isComplete: true,
-        isInProgress: false,
-      ),
-      (
-        icon: Icons.bolt_rounded,
-        title: 'Skills',
-        status: 'In Progress',
-        isComplete: false,
-        isInProgress: true,
-      ),
-      (
-        icon: Icons.work_outline_rounded,
-        title: 'Experience',
-        status: 'Not Added',
-        isComplete: false,
-        isInProgress: false,
-      ),
-      (
-        icon: Icons.folder_open_rounded,
-        title: 'Projects',
-        status: 'Complete',
-        isComplete: true,
-        isInProgress: false,
-      ),
-      (
-        icon: Icons.verified_outlined,
-        title: 'Certifications',
-        status: 'Not Added',
-        isComplete: false,
-        isInProgress: false,
-      ),
+      for (final sec in ResumeSection.values)
+        (
+          section: sec,
+          icon: icons[sec]!,
+          title: sec.label,
+          status: resume.status(sec).label,
+          isComplete: resume.status(sec) == SectionStatus.complete,
+          isInProgress: resume.status(sec) == SectionStatus.inProgress,
+        ),
     ];
+    final done = resume.completedSections;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -139,7 +120,7 @@ class ResumeBuilderScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '3 of 6 Completed',
+                                '$done of 6 Completed',
                                 style: GoogleFonts.inter(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
@@ -150,7 +131,7 @@ class ResumeBuilderScreen extends StatelessWidget {
                           ),
                           Row(
                             children: List.generate(6, (i) {
-                              final isFilled = i < 3;
+                              final isFilled = i < done;
                               return Container(
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: 3,
@@ -180,7 +161,10 @@ class ResumeBuilderScreen extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => const ResumeDetailsScreen(),
+                                builder: (_) =>
+                                    sec.section == ResumeSection.personal
+                                    ? const ResumeDetailsScreen()
+                                    : ResumeSectionScreen(section: sec.section),
                               ),
                             );
                           },
@@ -295,7 +279,7 @@ class ResumeBuilderScreen extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    'Continue',
+                    'Preview Resume',
                     style: GoogleFonts.inter(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,

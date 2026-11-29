@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
+import 'package:provider/provider.dart';
+import '../models/resume.dart';
+import '../state/app_state.dart';
 import 'resume_builder_screen.dart';
 import 'resume_details_screen.dart';
 import 'resume_preview_screen.dart';
@@ -10,6 +13,9 @@ class ResumeHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final resume = context.watch<AppState>().resume;
+    final completion = resume.completedSections / ResumeSection.values.length;
+    final score = resume.score;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -105,7 +111,9 @@ class ResumeHomeScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'Last updated today',
+                              resume.updated == null
+                                  ? 'Not started yet'
+                                  : 'Last updated ${relativeDay(resume.updated!).toLowerCase()}',
                               style: GoogleFonts.inter(
                                 fontSize: 13,
                                 color: AppColors.textSecondary,
@@ -141,7 +149,7 @@ class ResumeHomeScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '80% complete',
+                          '${(completion * 100).round()}% complete',
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -153,11 +161,11 @@ class ResumeHomeScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: const LinearProgressIndicator(
-                        value: 0.8,
+                      child: LinearProgressIndicator(
+                        value: completion,
                         minHeight: 8,
                         backgroundColor: AppColors.border,
-                        valueColor: AlwaysStoppedAnimation<Color>(
+                        valueColor: const AlwaysStoppedAnimation<Color>(
                           AppColors.primary,
                         ),
                       ),
@@ -360,7 +368,7 @@ class ResumeHomeScreen extends StatelessWidget {
                             border: Border.all(color: const Color(0xFFCE7350)),
                           ),
                           child: Text(
-                            'Good',
+                            score.label,
                             style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -376,7 +384,7 @@ class ResumeHomeScreen extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          '82',
+                          '${score.value}',
                           style: GoogleFonts.inter(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
@@ -396,18 +404,20 @@ class ResumeHomeScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: const LinearProgressIndicator(
-                        value: 0.82,
+                      child: LinearProgressIndicator(
+                        value: score.value / 100,
                         minHeight: 8,
-                        backgroundColor: Color(0xFFE4DFD8),
-                        valueColor: AlwaysStoppedAnimation<Color>(
+                        backgroundColor: const Color(0xFFE4DFD8),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
                           Color(0xFFA84826),
                         ),
                       ),
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Good — a few improvements can make it stronger.',
+                      score.missing.isEmpty
+                          ? 'Excellent — your resume covers everything recruiters scan for.'
+                          : 'Next step: ${score.missing.first}.',
                       style: GoogleFonts.inter(
                         fontSize: 13,
                         color: AppColors.textSecondary,
