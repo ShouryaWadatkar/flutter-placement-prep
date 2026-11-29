@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../core/widgets.dart';
 import '../data/cloud.dart';
 import '../models/campus.dart';
+import 'login_screen.dart';
 import 'signup_screen.dart';
 
 /// Staff sign-up: pick Placement Officer or Admin. Students never see this;
@@ -99,7 +100,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
               child: PrimaryButton(
                 label: 'Continue',
                 icon: Icons.arrow_forward_rounded,
@@ -109,6 +110,27 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 ),
               ),
             ),
+            TextButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const LoginScreen(adminOnly: true),
+                ),
+              ),
+              icon: const Icon(
+                Icons.admin_panel_settings_outlined,
+                size: 18,
+                color: AppColors.primary,
+              ),
+              label: Text(
+                'Already an admin? Admin login',
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
           ],
         ),
       ),

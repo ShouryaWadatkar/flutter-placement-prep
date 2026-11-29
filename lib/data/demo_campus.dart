@@ -130,12 +130,22 @@ class DemoCampus {
         name: 'Priya Menon',
         role: UserRole.officer,
         college: 'National Institute of Technology',
+        subjects: ['Quantitative Aptitude', 'Logical Reasoning'],
+        batches: [
+          'Computer Science & Engineering · 4th Year (Senior)',
+          'Information Technology · 4th Year (Senior)',
+        ],
       ),
       const CampusUser(
         email: 'rahul.desai@demo.college.edu',
         name: 'Rahul Desai',
         role: UserRole.officer,
         college: 'National Institute of Technology',
+        subjects: ['Programming', 'Interview Skills'],
+        batches: [
+          'Computer Science & Engineering · 3rd Year (Junior)',
+          'Electronics & Communication · 4th Year (Senior)',
+        ],
       ),
       const CampusUser(
         email: 'admin@demo.college.edu',

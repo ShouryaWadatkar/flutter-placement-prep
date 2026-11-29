@@ -6,13 +6,16 @@ import '../core/validators.dart';
 import '../data/cloud.dart';
 import '../state/app_state.dart';
 import 'package:provider/provider.dart';
+import '../models/campus.dart';
 import 'role_selection_screen.dart';
 import 'signup_screen.dart';
 import 'role_home.dart';
 import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  /// The dedicated administrator log-in: only admin accounts get in.
+  final bool adminOnly;
+  const LoginScreen({super.key, this.adminOnly = false});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -39,7 +42,12 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_emailError != null || _passwordError != null) return;
     setState(() => _busy = true);
     final state = context.read<AppState>();
-    final error = await state.logIn(_email.text, password: _password.text);
+    var error = await state.logIn(_email.text, password: _password.text);
+    if (error == null && widget.adminOnly && state.role != UserRole.admin) {
+      await state.logOut();
+      error =
+          'This is not an administrator account. Use the regular log-in screen.';
+    }
     if (!mounted) return;
     if (error != null) {
       setState(() => _busy = false);
@@ -108,37 +116,38 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   // Staff sign-up stays out of the student flow.
-                  GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const RoleSelectionScreen(),
+                  if (!widget.adminOnly)
+                    GestureDetector(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const RoleSelectionScreen(),
+                        ),
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.lock_outline_rounded,
-                            size: 12,
-                            color: AppColors.textMuted,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'STAFF PORTAL',
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.1,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 12,
                               color: AppColors.textMuted,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              'STAFF PORTAL',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.1,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 32),
@@ -146,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 20),
               Center(
                 child: Text(
-                  'Welcome Back!',
+                  widget.adminOnly ? 'Admin Login' : 'Welcome Back!',
                   style: GoogleFonts.inter(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
@@ -157,7 +166,9 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 6),
               Center(
                 child: Text(
-                  'Continue your placement preparation.',
+                  widget.adminOnly
+                      ? 'Placement cell administrators only.'
+                      : 'Continue your placement preparation.',
                   style: GoogleFonts.inter(
                     fontSize: 14,
                     color: AppColors.textSecondary,
@@ -203,7 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 20),
               PrimaryButton(label: 'Log In', loading: _busy, onTap: _logIn),
               // Google sign-in needs Firebase; hidden in device-only mode.
-              if (Cloud.instance != null) ...[
+              if (Cloud.instance != null && !widget.adminOnly) ...[
                 const SizedBox(height: 20),
                 Row(
                   children: [
@@ -226,32 +237,33 @@ class _LoginScreenState extends State<LoginScreen> {
                 _GoogleButton(onTap: _busy ? () {} : _google),
               ],
               const SizedBox(height: 32),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Don't have an account? ",
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                    ),
-                    child: Text(
-                      'Sign Up',
+              if (!widget.adminOnly)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Don't have an account? ",
                       style: GoogleFonts.inter(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: AppColors.textSecondary,
                       ),
                     ),
-                  ),
-                ],
-              ),
+                    GestureDetector(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                      ),
+                      child: Text(
+                        'Sign Up',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 24),
             ],
           ),

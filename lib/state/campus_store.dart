@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/academics.dart';
 import '../data/cloud.dart';
 import '../data/demo_campus.dart';
 import '../data/question_bank.dart';
@@ -155,29 +156,176 @@ class CampusStore extends ChangeNotifier {
     final roles = _roleOverrides;
     final blocked = (_prefs.getStringList(AppState.kDeactivated) ?? const [])
         .toSet();
+    final demoByEmail = {for (final u in _demoUsers) u.email: u};
     final local = {
-      for (final (p, a) in _app.localAccounts()) p.email: _fromLocal(p, a),
+      for (final (p, a) in _app.localAccounts())
+        p.email: _withDemoStaffInfo(_fromLocal(p, a), demoByEmail[p.email]),
     };
-    final cloud = {for (final u in _cloudUsers) u.email: u};
+    final created = {for (final u in _createdLocally) u.email: u};
+    final edits = _userEdits;
     return [
         for (final u in _demoUsers)
-          if (!local.containsKey(u.email) && !cloud.containsKey(u.email)) u,
-        for (final u in local.values)
-          if (!cloud.containsKey(u.email)) u,
-        ...cloud.values,
+          if (!local.containsKey(u.email) && !created.containsKey(u.email)) u,
+        for (final u in created.values)
+          if (!local.containsKey(u.email)) u,
+        ...local.values,
       ].map((u) {
-        if (u.uid.isNotEmpty) return u; // Firestore already has role and status
         final role = roles[u.email];
+        final e = edits[u.email];
         return u.copyWith(
           role: role == null ? null : UserRole.fromName(role),
           active: !blocked.contains(u.email),
+          name: e?['name'] as String?,
+          course: e?['course'] as String?,
+          branch: e?['branch'] as String?,
+          year: e?['year'] as String?,
+          subjects: e?['subjects'] == null
+              ? null
+              : List<String>.from(e!['subjects'] as List),
+          batches: e?['batches'] == null
+              ? null
+              : List<String>.from(e!['batches'] as List),
         );
       }).toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
+  /// A demo faculty member who signs in on this device keeps their subject
+  /// areas and batches.
+  static CampusUser _withDemoStaffInfo(CampusUser u, CampusUser? demo) =>
+      demo == null
+      ? u
+      : u.copyWith(subjects: demo.subjects, batches: demo.batches);
+
   List<CampusUser> get students =>
       users.where((u) => u.role == UserRole.student).toList();
+
+  List<CampusUser> get faculty =>
+      users.where((u) => u.role == UserRole.officer).toList();
+
+  /// The signed-in staff member's own record.
+  CampusUser? get me {
+    final email = _app.profile?.email;
+    return email == null
+        ? null
+        : users.where((u) => u.email == email).firstOrNull;
+  }
+
+  /// Batches assigned to the signed-in faculty member (empty for admins).
+  List<String> get myBatches =>
+      _app.role == UserRole.officer ? (me?.batches ?? const []) : const [];
+
+  /// What a faculty member works with: students in their batches, or every
+  /// student when no batch is assigned yet (and for admins).
+  List<CampusUser> get myStudents {
+    final batches = myBatches.toSet();
+    if (batches.isEmpty) return students;
+    return students.where((s) => batches.contains(s.batch)).toList();
+  }
+
+  /// Students in a faculty member's batches.
+  int batchLoad(CampusUser faculty) {
+    final b = faculty.batches.toSet();
+    return students.where((s) => b.contains(s.batch)).length;
+  }
+
+  /// Average readiness of students who have taken a quiz.
+  int? get averageReadiness {
+    final r = students.map((s) => s.readiness).whereType<int>().toList();
+    if (r.isEmpty) return null;
+    return (r.reduce((a, b) => a + b) / r.length).round();
+  }
+
+  /// Students who took a quiz in the last 7 days.
+  int get activeThisWeek {
+    final since = DateTime.now().subtract(const Duration(days: 7));
+    return students
+        .where((s) => s.lastActive != null && s.lastActive!.isAfter(since))
+        .length;
+  }
+
+  // ─── Editing and creating accounts ──────────────────────────────────────
+
+  Map<String, Map<String, dynamic>> get _userEdits {
+    final raw = _prefs.getString('campus:userEdits');
+    if (raw == null) return {};
+    return (jsonDecode(raw) as Map).map(
+      (k, v) => MapEntry(k as String, Map<String, dynamic>.from(v as Map)),
+    );
+  }
+
+  List<CampusUser> get _createdLocally => [
+    for (final j
+        in (jsonDecode(_prefs.getString('campus:created') ?? '[]') as List))
+      CampusUser.fromJson(Map<String, dynamic>.from(j as Map)),
+  ];
+
+  /// Saves an admin's (or faculty's) changes to an account.
+  Future<String?> updateUser(CampusUser u) async {
+    if (u.uid.isNotEmpty) {
+      final c = Cloud.instance;
+      if (c == null) return 'No internet connection.';
+      try {
+        final fields = _app.role == UserRole.admin
+            ? u.editableJson()
+            : {'course': u.course, 'branch': u.branch, 'year': u.year};
+        await c.updateUser(u.uid, fields).timeout(const Duration(seconds: 10));
+      } catch (_) {
+        return 'Could not save the changes. Check your connection.';
+      }
+      return null;
+    }
+    final edits = _userEdits..[u.email] = u.editableJson();
+    await _prefs.setString('campus:userEdits', jsonEncode(edits));
+    notifyListeners();
+    return null;
+  }
+
+  /// Puts a student into one of the faculty member's batches.
+  Future<String?> addToBatch(CampusUser student, String batch) {
+    final (branch, year) = Academics.parseBatch(batch);
+    return updateUser(student.copyWith(branch: branch, year: year));
+  }
+
+  /// Creates an account. With Firebase the person gets a verification email
+  /// and a "set your password" email; without it the account is saved on
+  /// this device. Returns an error message or null.
+  Future<String?> createUser(CampusUser u) async {
+    final email = u.email.trim().toLowerCase();
+    if (users.any((x) => x.email == email)) {
+      return 'An account with this email already exists.';
+    }
+    final c = Cloud.instance;
+    if (c != null) {
+      return c.createAccount(
+        name: u.name.trim(),
+        email: email,
+        role: u.role,
+        course: u.course,
+        branch: u.branch,
+        year: u.year,
+        subjects: u.subjects,
+        batches: u.batches,
+      );
+    }
+    final list = [
+      for (final x in _createdLocally) x.toJson(),
+      CampusUser(
+        email: email,
+        name: u.name.trim(),
+        role: u.role,
+        course: u.course,
+        branch: u.branch,
+        year: u.year,
+        subjects: u.subjects,
+        batches: u.batches,
+        demo: false,
+      ).toJson(),
+    ];
+    await _prefs.setString('campus:created', jsonEncode(list));
+    notifyListeners();
+    return null;
+  }
 
   CampusUser _fromLocal(UserProfile p, List<QuizAttempt> attempts) {
     final tests = attempts.where((a) => a.kind == AttemptKind.test).toList();

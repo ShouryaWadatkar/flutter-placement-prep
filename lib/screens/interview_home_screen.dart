@@ -169,15 +169,14 @@ class InterviewHomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               CategoryCard(
-                icon: Icons.psychology_outlined,
-                title: 'Behavioral Interview',
-                subtitle:
-                    'Practice questions about your experience and approach.',
+                icon: Icons.account_tree_outlined,
+                title: 'System Design Interview',
+                subtitle: 'Design scalable systems: caching, databases, APIs.',
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (_) => const InterviewSetupScreen(
-                      initialFormat: 'HR / Behavioral',
+                      initialFormat: 'System Design',
                     ),
                   ),
                 ),

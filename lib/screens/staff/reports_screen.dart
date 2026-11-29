@@ -21,7 +21,7 @@ class ReportsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final students = context
         .watch<CampusStore>()
-        .students
+        .myStudents
         .where((s) => s.active)
         .toList();
     final scored = students.where((s) => s.readiness != null).toList();

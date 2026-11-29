@@ -20,6 +20,7 @@ import 'interview_result_screen.dart';
 class InterviewQuestionScreen extends StatefulWidget {
   final String role;
   final bool technical;
+  final bool systemDesign;
   final bool strict;
   final int minutes;
 
@@ -30,6 +31,7 @@ class InterviewQuestionScreen extends StatefulWidget {
     super.key,
     this.role = 'Software Engineer',
     this.technical = true,
+    this.systemDesign = false,
     this.strict = false,
     this.minutes = 10,
     this.questions,
@@ -77,6 +79,7 @@ class _InterviewQuestionScreenState extends State<InterviewQuestionScreen> {
         await InterviewBank.instance.pick(
           role: widget.role,
           technical: widget.technical,
+          systemDesign: widget.systemDesign,
           count: InterviewBank.questionsFor(widget.minutes),
         );
     try {
@@ -209,8 +212,16 @@ class _InterviewQuestionScreenState extends State<InterviewQuestionScreen> {
     await context.read<AppState>().addAttempt(
       QuizAttempt(
         kind: AttemptKind.interview,
-        title: widget.technical ? 'Technical Interview' : 'HR Interview',
-        detail: widget.technical ? widget.role : 'HR / Behavioral',
+        title: widget.systemDesign
+            ? 'System Design Interview'
+            : widget.technical
+            ? 'Technical Interview'
+            : 'HR Interview',
+        detail: widget.systemDesign
+            ? 'System Design'
+            : widget.technical
+            ? widget.role
+            : 'HR / Behavioral',
         correct: summary.overall,
         total: 100,
         answered: answered,
@@ -224,7 +235,7 @@ class _InterviewQuestionScreenState extends State<InterviewQuestionScreen> {
       MaterialPageRoute(
         builder: (_) => InterviewResultScreen(
           summary: summary,
-          technical: widget.technical,
+          technical: widget.technical || widget.systemDesign,
           role: widget.role,
         ),
       ),

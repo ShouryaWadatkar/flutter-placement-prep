@@ -1,6 +1,8 @@
 /// Roles and campus-wide records used by the Placement Officer and Admin apps.
 library;
 
+import '../core/academics.dart';
+
 enum UserRole {
   student('Student'),
   officer('Placement Officer'),
@@ -22,8 +24,13 @@ class CampusUser {
   final UserRole role;
   final bool active;
   final String college;
+  final String course;
   final String branch;
   final String year;
+
+  /// Faculty only: subject areas they teach and the batches they look after.
+  final List<String> subjects;
+  final List<String> batches;
 
   /// Average scores in percent; null when the student has no quizzes yet.
   final int? aptitude;
@@ -47,8 +54,11 @@ class CampusUser {
     this.role = UserRole.student,
     this.active = true,
     this.college = '',
+    this.course = '',
     this.branch = '',
     this.year = '',
+    this.subjects = const [],
+    this.batches = const [],
     this.aptitude,
     this.coding,
     this.quizzes = 0,
@@ -65,15 +75,30 @@ class CampusUser {
     return (s.reduce((a, b) => a + b) / s.length).round();
   }
 
-  CampusUser copyWith({UserRole? role, bool? active}) => CampusUser(
+  /// Student's batch: branch and year together.
+  String get batch => Academics.batch(branch, year);
+
+  CampusUser copyWith({
+    UserRole? role,
+    bool? active,
+    String? name,
+    String? course,
+    String? branch,
+    String? year,
+    List<String>? subjects,
+    List<String>? batches,
+  }) => CampusUser(
     uid: uid,
     email: email,
-    name: name,
+    name: name ?? this.name,
     role: role ?? this.role,
     active: active ?? this.active,
     college: college,
-    branch: branch,
-    year: year,
+    course: course ?? this.course,
+    branch: branch ?? this.branch,
+    year: year ?? this.year,
+    subjects: subjects ?? this.subjects,
+    batches: batches ?? this.batches,
     aptitude: aptitude,
     coding: coding,
     quizzes: quizzes,
@@ -82,6 +107,51 @@ class CampusUser {
     demo: demo,
     requestedRole: requestedRole,
   );
+
+  /// Fields an admin (or faculty, for branch and year) can change.
+  Map<String, dynamic> editableJson() => {
+    'name': name,
+    'course': course,
+    'branch': branch,
+    'year': year,
+    'subjects': subjects,
+    'batches': batches,
+  };
+
+  /// For accounts made by staff in device-only mode.
+  Map<String, dynamic> toJson() => {
+    'email': email,
+    'role': role.name,
+    'active': active,
+    'college': college,
+    ...editableJson(),
+  };
+
+  factory CampusUser.fromJson(Map<String, dynamic> j, {String uid = ''}) =>
+      CampusUser(
+        uid: uid,
+        email: j['email'] as String? ?? '',
+        name: j['name'] as String? ?? '',
+        role: UserRole.fromName(j['role'] as String?),
+        active: j['active'] as bool? ?? true,
+        college: j['college'] as String? ?? '',
+        course: j['course'] as String? ?? '',
+        branch: j['branch'] as String? ?? '',
+        year: j['year'] as String? ?? '',
+        subjects: List<String>.from(j['subjects'] as List? ?? const []),
+        batches: List<String>.from(j['batches'] as List? ?? const []),
+        aptitude: (j['aptitude'] as num?)?.toInt(),
+        coding: (j['coding'] as num?)?.toInt(),
+        quizzes: (j['quizzes'] as num?)?.toInt() ?? 0,
+        lastActive: j['lastActive'] is String
+            ? DateTime.tryParse(j['lastActive'] as String)
+            : null,
+        weakTopics: List<String>.from(j['weakTopics'] as List? ?? const []),
+        demo: false,
+        requestedRole: j['requestedRole'] is String
+            ? UserRole.fromName(j['requestedRole'] as String)
+            : null,
+      );
 }
 
 /// A company recruitment drive posted by a placement officer.

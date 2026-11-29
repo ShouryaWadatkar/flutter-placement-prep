@@ -21,7 +21,7 @@ class OfficerDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final campus = context.watch<CampusStore>();
     final name = context.watch<AppState>().profile?.firstName ?? 'there';
-    final students = campus.students.where((s) => s.active).toList();
+    final students = campus.myStudents.where((s) => s.active).toList();
     final scored = students.where((s) => s.readiness != null).toList();
     final avg = scored.isEmpty
         ? 0

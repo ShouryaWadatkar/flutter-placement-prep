@@ -9,12 +9,13 @@ A Flutter app for students preparing for campus placements. It covers aptitude t
 | Area | What works |
 |---|---|
 | **Accounts & roles** | Real Firebase accounts: email + password (with email verification) or Google, password reset by email, and account deletion. Students sign up directly; officers and admins sign up through **STAFF PORTAL** on the log-in screen and wait for an admin to approve them. Admins change roles and deactivate accounts. |
-| **Aptitude tests** | Quantitative, Logical Reasoning, Verbal and Technical tests, plus a mixed test. You pick the difficulty, number of questions and time limit. The test has a countdown timer, mark-for-review, a result breakdown and an answer review with explanations. |
+| **Aptitude tests** | Quantitative, Logical Reasoning, Verbal and Technical tests, plus a mixed test. You pick the difficulty, number of questions and time limit. The test has a countdown timer, mark-for-review, a result breakdown and an answer review with explanations. A test is saved as you go: if the app closes or the network drops, Home and Tests offer to continue it. |
 | **Coding practice** | Output Prediction, Debugging, Complete the Code and Arrange the Code (drag to reorder) in Python, Java, C++ and C#. You get instant feedback and an explanation for every question. |
-| **Progress** | Quiz history, average and best scores, daily streak, daily goal, placement readiness, a score-trend chart and per-topic skill-gap analysis. |
-| **Placement Officer app** | Dashboard (batch snapshot, students needing attention), Students (search, branch filter, sort, student detail), Drives (post company drives with package, deadline, minimum readiness and branches; see who is eligible), Notices (shown on every student's Home), Reports (readiness spread chart, branch averages, common weak topics). |
-| **Admin app** | Overview (users per role, quizzes, question counts), Users (change role, deactivate), Question Bank (add, edit and delete aptitude and coding questions), Placement (all officer tools), Reports. |
-| **Interview / Resume** | UI flows only. These screens still use sample content. |
+| **Progress** | Quiz history, average and best scores, daily streak, daily goal, placement readiness, a score-trend chart and per-topic skill-gap analysis. An optional daily practice reminder (7 PM) can be switched on in Settings. |
+| **Faculty (Placement Officer) app** | Dashboard (batch snapshot, students needing attention), Students (their own batches, search, branch filter, sort, student detail, **Add student**: create an account or move an existing student into one of their batches), Drives, Notices (shown on every student's Home), Reports. A batch is a branch and year, e.g. CSE · 4th Year. |
+| **Admin app** | Dedicated **Admin login** (STAFF PORTAL → Admin login). Overview (students, faculty, average readiness, active this week, quick actions), Users (add and edit users, change role, deactivate, approve staff requests), **Faculty management** (subject areas, batches, batch load, status), **Student management** (readiness by course and batch, edit controls), Question Bank, Placement, Reports. |
+| **Mock interviews** | Technical (per role), HR / Behavioral and System Design interviews. Questions are read aloud, answers are spoken (live transcription) or typed, and each answer gets clarity, pace (wpm), confidence, key-point coverage and a model answer. |
+| **Resume** | Step-by-step builder, live strength score, ATS-style preview and PDF export. |
 
 ## Running it
 

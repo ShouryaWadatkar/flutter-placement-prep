@@ -208,9 +208,15 @@ mixin QuizCountdown<T extends StatefulWidget> on State<T> {
   String get timeText =>
       '${(secondsLeft ~/ 60).toString().padLeft(2, '0')}:${(secondsLeft % 60).toString().padLeft(2, '0')}';
 
-  void startCountdown(int seconds, VoidCallback onTimeUp) {
+  /// [remaining] continues a saved test; [onTick] runs every second.
+  void startCountdown(
+    int seconds,
+    VoidCallback onTimeUp, {
+    int? remaining,
+    VoidCallback? onTick,
+  }) {
     _limit = seconds;
-    secondsLeft = seconds;
+    secondsLeft = remaining ?? seconds;
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return t.cancel();
       if (secondsLeft <= 1) {
@@ -219,6 +225,7 @@ mixin QuizCountdown<T extends StatefulWidget> on State<T> {
         onTimeUp();
       } else {
         setState(() => secondsLeft--);
+        onTick?.call();
       }
     });
   }

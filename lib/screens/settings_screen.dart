@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
 import '../data/cloud.dart';
+import '../data/reminders.dart';
 import '../state/app_state.dart';
 import 'edit_profile_screen.dart';
 import 'login_screen.dart';
@@ -54,6 +55,7 @@ class SettingsScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => const EditProfileScreen()),
                 ),
               ),
+              if (Reminders.supported) const _ReminderTile(),
             ]),
             const SizedBox(height: 20),
             const _Heading('PRIVACY'),
@@ -350,3 +352,55 @@ void _helpSheet(BuildContext context) => _sheet(context, 'Help & Support', [
         'campus.',
   ),
 ]);
+
+/// Daily practice reminder on/off (FR12 notifications).
+class _ReminderTile extends StatefulWidget {
+  const _ReminderTile();
+
+  @override
+  State<_ReminderTile> createState() => _ReminderTileState();
+}
+
+class _ReminderTileState extends State<_ReminderTile> {
+  static const _key = 'settings:dailyReminder';
+  late bool _on = context.read<AppState>().prefs.getBool(_key) ?? false;
+  bool _busy = false;
+
+  Future<void> _toggle(bool on) async {
+    setState(() => _busy = true);
+    final prefs = context.read<AppState>().prefs;
+    final ok = on ? await Reminders.instance.enable() : true;
+    if (!on) await Reminders.instance.disable();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _on = on && ok;
+    });
+    await prefs.setBool(_key, _on);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          !ok
+              ? 'Allow notifications for Placement Prep in your phone settings first.'
+              : on
+              ? "Done. We'll remind you to practise every day at 7 PM."
+              : 'Daily reminder turned off.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => AppListItem(
+    icon: Icons.notifications_outlined,
+    title: 'Daily practice reminder',
+    subtitle: 'Every day at 7 PM',
+    iconColor: AppColors.primary,
+    trailing: Switch(
+      value: _on,
+      onChanged: _busy ? null : _toggle,
+      activeThumbColor: AppColors.primary,
+    ),
+  );
+}

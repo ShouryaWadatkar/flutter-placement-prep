@@ -7,7 +7,8 @@ rules_version = '2';
 // - Apart from creating their profile at sign-up, users need a verified email.
 // - Students read and write only their own data. Officers and admins read
 //   every student; only staff post drives and notices; only admins change
-//   roles, deactivate accounts or edit the question bank.
+//   roles, deactivate accounts or edit the question bank. Faculty can move
+//   students between batches.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -16,6 +17,7 @@ service cloud.firestore {
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function isStaff() { return verified() && me().role in ['officer', 'admin'] && me().active == true; }
     function isAdmin() { return verified() && me().role == 'admin' && me().active == true; }
+    function isOfficer() { return verified() && me().role == 'officer' && me().active == true; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /users/{uid} {
@@ -32,12 +34,19 @@ service cloud.firestore {
       // Owners edit their profile and scores, never their role or status.
       allow update: if isOwner(uid) && verified()
         && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['role', 'active', 'requestedRole', 'email']);
+             .hasAny(['role', 'active', 'requestedRole', 'email', 'subjects', 'batches']);
 
-      // Admins change role and status, and approve or decline requests.
+      // Admins change role and status, approve requests, and edit names,
+      // courses, batches and faculty subjects.
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['role', 'active', 'requestedRole']);
+             .hasOnly(['role', 'active', 'requestedRole', 'name', 'course',
+                       'branch', 'year', 'subjects', 'batches']);
+
+      // Faculty move a student into a batch (branch and year) or fix the course.
+      allow update: if isOfficer() && resource.data.role == 'student'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['course', 'branch', 'year']);
 
       // Owners delete their account; also lets a failed sign-up clean up.
       allow delete: if isOwner(uid);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -293,32 +294,83 @@ class Cloud {
       .map((s) => [for (final d in s.docs) _campusUser(d.id, d.data())]);
 
   static CampusUser _campusUser(String uid, Map<String, dynamic> j) =>
-      CampusUser(
-        uid: uid,
-        email: j['email'] as String? ?? '',
-        name: j['name'] as String? ?? '',
-        role: UserRole.fromName(j['role'] as String?),
-        active: j['active'] as bool? ?? true,
-        college: j['college'] as String? ?? '',
-        branch: j['branch'] as String? ?? '',
-        year: j['year'] as String? ?? '',
-        aptitude: (j['aptitude'] as num?)?.toInt(),
-        coding: (j['coding'] as num?)?.toInt(),
-        quizzes: (j['quizzes'] as num?)?.toInt() ?? 0,
-        lastActive: j['lastActive'] == null
-            ? null
-            : DateTime.tryParse(j['lastActive'] as String),
-        weakTopics: List<String>.from(j['weakTopics'] as List? ?? const []),
-        demo: false,
-        requestedRole: j['requestedRole'] == null
-            ? null
-            : UserRole.fromName(j['requestedRole'] as String),
-      );
+      CampusUser.fromJson(j, uid: uid);
 
   /// Sets the role and closes any pending staff request.
   Future<void> setRole(String uid, UserRole role) => _user(
     uid,
   ).update({'role': role.name, 'requestedRole': FieldValue.delete()});
+
+  /// Admin edits (name, course, branch, year, subjects, batches) or, for
+  /// faculty, a student's branch and year.
+  Future<void> updateUser(String uid, Map<String, dynamic> fields) =>
+      _user(uid).update(fields);
+
+  /// Creates an account for someone else (admin or faculty) without signing
+  /// the current user out: a second Firebase app signs up the new user, who
+  /// then gets a verification email and a "set your password" email.
+  Future<String?> createAccount({
+    required String name,
+    required String email,
+    required UserRole role,
+    String course = '',
+    String branch = '',
+    String year = '',
+    List<String> subjects = const [],
+    List<String> batches = const [],
+  }) async {
+    FirebaseApp? app;
+    try {
+      app = await Firebase.initializeApp(
+        name: 'create-${DateTime.now().microsecondsSinceEpoch}',
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      final auth2 = FirebaseAuth.instanceFor(app: app);
+      final db2 = FirebaseFirestore.instanceFor(app: app);
+      final cred = await auth2.createUserWithEmailAndPassword(
+        email: email,
+        password: _randomPassword(),
+      );
+      final user = cred.user!;
+      await db2.collection('users').doc(user.uid).set({
+        'name': name,
+        'email': email,
+        'role': 'student',
+        'active': true,
+        'course': course,
+        'branch': branch,
+        'year': year,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      await user.updateDisplayName(name);
+      await user.sendEmailVerification();
+      await auth2.sendPasswordResetEmail(email: email);
+      await auth2.signOut();
+      if (role != UserRole.student ||
+          subjects.isNotEmpty ||
+          batches.isNotEmpty) {
+        // Staff details are set by the signed-in admin (security rules).
+        await _user(
+          user.uid,
+        ).update({'role': role.name, 'subjects': subjects, 'batches': batches});
+      }
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return _authMessage(e);
+    } on FirebaseException catch (e) {
+      return 'Could not create the account (${e.code}).';
+    } finally {
+      await app?.delete();
+    }
+  }
+
+  static String _randomPassword() {
+    const chars =
+        'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#%';
+    final r = Random.secure();
+    return List.generate(24, (_) => chars[r.nextInt(chars.length)]).join();
+  }
+
   Future<void> declineRequest(String uid) =>
       _user(uid).update({'requestedRole': FieldValue.delete()});
   Future<void> setActive(String uid, bool active) =>

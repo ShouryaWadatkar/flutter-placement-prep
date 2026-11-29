@@ -34,16 +34,20 @@ class InterviewBank {
     _ => 7,
   };
 
-  /// Technical interviews use the role's questions; HR uses the shared ones.
+  /// Technical interviews use the role's questions; HR and system design use
+  /// shared ones.
   Future<List<InterviewQuestion>> pick({
     required String role,
     required bool technical,
     required int count,
+    bool systemDesign = false,
   }) async {
     final pool =
         (await all())
             .where(
-              (q) => technical
+              (q) => systemDesign
+                  ? q.format == 'system-design'
+                  : technical
                   ? (q.format == 'technical' && q.role == role)
                   : q.format == 'hr',
             )

@@ -136,7 +136,11 @@ class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
                     ),
                     const SizedBox(height: 12),
                     SelectChipGroup(
-                      options: ['AI Technical Interview', 'HR / Behavioral'],
+                      options: [
+                        'AI Technical Interview',
+                        'HR / Behavioral',
+                        'System Design',
+                      ],
                       selected: _format,
                       onSelect: (v) => setState(() => _format = v),
                     ),
@@ -199,6 +203,7 @@ class _InterviewSetupScreenState extends State<InterviewSetupScreen> {
                     builder: (_) => InterviewQuestionScreen(
                       role: _role,
                       technical: _format == 'AI Technical Interview',
+                      systemDesign: _format == 'System Design',
                       strict: _persona == 'Strict & Challenging',
                       minutes: _length,
                     ),

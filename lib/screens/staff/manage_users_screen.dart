@@ -9,6 +9,7 @@ import '../../state/app_state.dart';
 import '../../state/campus_store.dart';
 import 'staff_widgets.dart';
 import 'student_detail_screen.dart';
+import 'user_editor_screen.dart';
 
 /// Admin: every account, with role changes and deactivation.
 class ManageUsersScreen extends StatefulWidget {
@@ -29,7 +30,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
     final list = users.where((u) {
       final f = switch (_filter) {
         'Students' => u.role == UserRole.student,
-        'Officers' => u.role == UserRole.officer,
+        'Faculty' => u.role == UserRole.officer,
         'Admins' => u.role == UserRole.admin,
         'Deactivated' => !u.active,
         _ => true,
@@ -44,6 +45,17 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
     return StaffPage(
       title: 'Users',
       subtitle: '${users.length} accounts · tap to manage',
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add-user',
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const UserEditorScreen()),
+        ),
+        icon: const Icon(Icons.person_add_alt_1_rounded),
+        label: const Text('Add user'),
+      ),
       children: [
         if (requests.isNotEmpty) ...[
           _StaffRequests(requests),
@@ -58,7 +70,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
           options: const [
             'All',
             'Students',
-            'Officers',
+            'Faculty',
             'Admins',
             'Deactivated',
           ],
@@ -329,7 +341,7 @@ void _showManageSheet(BuildContext context, CampusUser u) {
                       ButtonSegment(
                         value: r,
                         label: Text(
-                          r == UserRole.officer ? 'Officer' : r.label,
+                          r == UserRole.officer ? 'Faculty' : r.label,
                         ),
                       ),
                   ],
@@ -369,6 +381,19 @@ void _showManageSheet(BuildContext context, CampusUser u) {
                     color: AppColors.textMuted,
                   ),
                 ),
+              const SizedBox(height: 12),
+              OutlineButton2(
+                label: 'Edit details',
+                onTap: () {
+                  Navigator.pop(sheet);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => UserEditorScreen(user: live),
+                    ),
+                  );
+                },
+              ),
               if (live.role == UserRole.student) ...[
                 const SizedBox(height: 12),
                 OutlineButton2(

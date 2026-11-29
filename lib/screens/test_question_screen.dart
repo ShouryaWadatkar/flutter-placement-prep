@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../core/widgets.dart';
 import '../data/question_bank.dart';
 import '../models/questions.dart';
+import '../models/test_session.dart';
 import '../models/user_data.dart';
 import '../state/app_state.dart';
 import 'test_result_screen.dart';
@@ -21,6 +22,9 @@ class TestQuestionScreen extends StatefulWidget {
   /// Optional fixed questions (used by tests); otherwise loaded from the bank.
   final List<AptitudeQuestion>? questions;
 
+  /// A saved test to continue from where the student stopped.
+  final TestSession? resume;
+
   const TestQuestionScreen({
     super.key,
     this.category,
@@ -28,14 +32,26 @@ class TestQuestionScreen extends StatefulWidget {
     this.totalQuestions = 20,
     this.timeMinutes = 20,
     this.questions,
+    this.resume,
   });
+
+  /// Continues a saved test.
+  factory TestQuestionScreen.resume(TestSession s, {Key? key}) =>
+      TestQuestionScreen(
+        key: key,
+        category: s.category,
+        difficulty: s.difficulty,
+        totalQuestions: s.questions.length,
+        timeMinutes: s.timeMinutes,
+        resume: s,
+      );
 
   @override
   State<TestQuestionScreen> createState() => _TestQuestionScreenState();
 }
 
 class _TestQuestionScreenState extends State<TestQuestionScreen>
-    with QuizCountdown {
+    with QuizCountdown, WidgetsBindingObserver {
   List<AptitudeQuestion>? _questions;
   int _current = 0;
   final Map<int, int> _answers = {};
@@ -44,14 +60,33 @@ class _TestQuestionScreenState extends State<TestQuestionScreen>
 
   String get _title => widget.category ?? 'Mixed Aptitude Test';
 
+  late final AppState _app;
+
   @override
   void initState() {
     super.initState();
+    _app = context.read<AppState>();
+    WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Leaving on purpose (the "Leave quiz?" dialog) drops the saved test.
+    if (!_submitting) _app.clearTestSession();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _persist();
+  }
+
   Future<void> _load() async {
+    final saved = widget.resume;
     final qs =
+        saved?.questions ??
         widget.questions ??
         await QuestionBank.instance.aptitude(
           category: widget.category,
@@ -59,14 +94,56 @@ class _TestQuestionScreenState extends State<TestQuestionScreen>
           count: widget.totalQuestions,
         );
     if (!mounted) return;
-    setState(() => _questions = qs);
-    if (qs.isNotEmpty) startCountdown(widget.timeMinutes * 60, _submit);
+    setState(() {
+      _questions = qs;
+      if (saved != null) {
+        _answers.addAll(saved.answers);
+        _flagged.addAll(saved.flagged);
+        _current = saved.current.clamp(0, qs.length - 1);
+      }
+    });
+    if (qs.isNotEmpty) {
+      startCountdown(
+        widget.timeMinutes * 60,
+        _submit,
+        remaining: saved?.secondsLeft,
+        onTick: () {
+          if (secondsLeft % 10 == 0) _persist();
+        },
+      );
+      _persist();
+    }
+  }
+
+  /// Saves the test so far on the device.
+  void _persist() {
+    final qs = _questions;
+    if (qs == null || qs.isEmpty || _submitting) return;
+    _app.saveTestSession(
+      TestSession(
+        category: widget.category,
+        difficulty: widget.difficulty,
+        timeMinutes: widget.timeMinutes,
+        questions: qs,
+        answers: Map.of(_answers),
+        flagged: Set.of(_flagged),
+        current: _current,
+        secondsLeft: secondsLeft,
+        savedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  void _update(VoidCallback change) {
+    setState(change);
+    _persist();
   }
 
   Future<void> _submit() async {
     if (_submitting) return;
     _submitting = true;
     stopCountdown();
+    await _app.clearTestSession();
     final qs = _questions!;
     var correct = 0;
     final topics = <String, List<int>>{};
@@ -91,7 +168,7 @@ class _TestQuestionScreenState extends State<TestQuestionScreen>
       date: DateTime.now(),
       topics: topics,
     );
-    await context.read<AppState>().addAttempt(attempt);
+    await _app.addAttempt(attempt);
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
@@ -144,7 +221,7 @@ class _TestQuestionScreenState extends State<TestQuestionScreen>
     await _submit();
   }
 
-  void _toggleFlag() => setState(
+  void _toggleFlag() => _update(
     () => _flagged.contains(_current)
         ? _flagged.remove(_current)
         : _flagged.add(_current),
@@ -205,7 +282,7 @@ class _TestQuestionScreenState extends State<TestQuestionScreen>
                 state: _answers[_current] == i
                     ? OptionState.selected
                     : OptionState.normal,
-                onTap: () => setState(() => _answers[_current] = i),
+                onTap: () => _update(() => _answers[_current] = i),
               ),
             ),
         ],
@@ -241,7 +318,7 @@ class _TestQuestionScreenState extends State<TestQuestionScreen>
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _current > 0
-                      ? () => setState(() => _current--)
+                      ? () => _update(() => _current--)
                       : null,
                   icon: const Icon(Icons.chevron_left_rounded, size: 18),
                   label: Text(
@@ -266,7 +343,7 @@ class _TestQuestionScreenState extends State<TestQuestionScreen>
                 child: ElevatedButton.icon(
                   onPressed: isLast
                       ? _confirmSubmit
-                      : () => setState(() => _current++),
+                      : () => _update(() => _current++),
                   icon: Icon(
                     isLast ? Icons.check_rounded : Icons.chevron_right_rounded,
                     size: 18,

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/cloud.dart';
 import '../models/campus.dart';
 import '../models/resume.dart';
+import '../models/test_session.dart';
 import '../models/user_data.dart';
 
 /// App-wide state, saved on the device with SharedPreferences.
@@ -398,6 +399,39 @@ class AppState extends ChangeNotifier {
     );
     _push((c) => c.saveResume(saved));
     notifyListeners();
+  }
+
+  // ─── Unfinished test ──────────────────────────────────────────────────────
+
+  String? get _kSession {
+    final p = profile;
+    return p == null ? null : 'user:${p.email}:testSession';
+  }
+
+  /// The test the student was taking when the app closed, if any.
+  TestSession? get unfinishedTest {
+    final key = _kSession;
+    final raw = key == null ? null : _prefs.getString(key);
+    if (raw == null) return null;
+    try {
+      final s = TestSession.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return s.isStale || s.secondsLeft <= 0 ? null : s;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveTestSession(TestSession s) async {
+    final key = _kSession;
+    if (key != null) await _prefs.setString(key, jsonEncode(s.toJson()));
+  }
+
+  Future<void> clearTestSession() async {
+    final key = _kSession;
+    if (key != null && _prefs.containsKey(key)) {
+      await _prefs.remove(key);
+      notifyListeners();
+    }
   }
 
   // ─── Remembered quiz settings ────────────────────────────────────────────

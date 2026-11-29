@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../models/user_data.dart';
 import 'package:provider/provider.dart';
 import 'test_setup_screen.dart';
+import '../widgets/unfinished_test_banner.dart';
 import 'progress_history_screen.dart';
 
 class TestsScreen extends StatefulWidget {
@@ -120,6 +121,7 @@ class _TestsScreenState extends State<TestsScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
+                    const UnfinishedTestBanner(),
                     Text(
                       'Practice Tests',
                       style: GoogleFonts.inter(

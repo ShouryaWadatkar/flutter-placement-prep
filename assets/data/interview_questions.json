@@ -872,5 +872,320 @@
    ]
   ],
   "modelAnswer": "Always ask one or two thoughtful questions, for example about the team, a typical day in the role, or how new hires grow."
+ },
+ {
+  "id": "sd-001",
+  "role": "Any",
+  "format": "system-design",
+  "question": "Design a URL shortener like bit.ly. What are the main components?",
+  "keyPoints": [
+   [
+    "hash",
+    "base62",
+    "encode",
+    "unique id"
+   ],
+   [
+    "database",
+    "key-value",
+    "store"
+   ],
+   [
+    "redirect",
+    "301",
+    "302"
+   ],
+   [
+    "cache",
+    "redis"
+   ],
+   [
+    "scal",
+    "load balanc",
+    "replica"
+   ]
+  ],
+  "modelAnswer": "Generate a short unique key (for example base62 of an auto-increment id or a hash), store key to long URL in a key-value database, and redirect with 301/302 on lookup. Put a cache like Redis in front for popular links, and scale reads with replicas and a load balancer."
+ },
+ {
+  "id": "sd-002",
+  "role": "Any",
+  "format": "system-design",
+  "question": "How would you design a chat application like WhatsApp?",
+  "keyPoints": [
+   [
+    "websocket",
+    "persistent connection",
+    "long poll"
+   ],
+   [
+    "message queue",
+    "queue",
+    "kafka"
+   ],
+   [
+    "database",
+    "store messages",
+    "storage"
+   ],
+   [
+    "offline",
+    "push notification",
+    "deliver later"
+   ],
+   [
+    "delivered",
+    "read receipt",
+    "acknowledg"
+   ]
+  ],
+  "modelAnswer": "Clients keep a persistent WebSocket connection to chat servers. Messages go through a queue, are stored in a database, and are delivered to online users at once; offline users get a push notification and receive the message when they reconnect. Acknowledgements give delivered and read receipts."
+ },
+ {
+  "id": "sd-003",
+  "role": "Any",
+  "format": "system-design",
+  "question": "Explain how you would design a rate limiter for an API.",
+  "keyPoints": [
+   [
+    "token bucket",
+    "leaky bucket",
+    "sliding window",
+    "fixed window"
+   ],
+   [
+    "per user",
+    "per ip",
+    "api key",
+    "client"
+   ],
+   [
+    "redis",
+    "counter",
+    "cache"
+   ],
+   [
+    "429",
+    "reject",
+    "throttl"
+   ]
+  ],
+  "modelAnswer": "Use an algorithm such as token bucket or sliding window, keyed per user, IP or API key. Keep counters in a fast shared store like Redis so every server sees the same limits, and reject extra requests with HTTP 429 Too Many Requests."
+ },
+ {
+  "id": "sd-004",
+  "role": "Any",
+  "format": "system-design",
+  "question": "What is a load balancer and how does it help a system scale?",
+  "keyPoints": [
+   [
+    "distribut",
+    "spread",
+    "traffic"
+   ],
+   [
+    "round robin",
+    "least connection",
+    "algorithm"
+   ],
+   [
+    "health check",
+    "unhealthy",
+    "failover"
+   ],
+   [
+    "horizontal",
+    "add server",
+    "more server"
+   ]
+  ],
+  "modelAnswer": "A load balancer distributes incoming traffic across many servers using algorithms like round robin or least connections. Health checks remove unhealthy servers, giving failover, and you can scale horizontally just by adding more servers behind it."
+ },
+ {
+  "id": "sd-005",
+  "role": "Any",
+  "format": "system-design",
+  "question": "When would you use caching, and what problems can it cause?",
+  "keyPoints": [
+   [
+    "fast",
+    "latency",
+    "reduce load",
+    "read"
+   ],
+   [
+    "redis",
+    "memcached",
+    "cdn"
+   ],
+   [
+    "stale",
+    "invalidat",
+    "consisten"
+   ],
+   [
+    "ttl",
+    "expir",
+    "evict",
+    "lru"
+   ]
+  ],
+  "modelAnswer": "Caching keeps frequently read data in fast storage like Redis, Memcached or a CDN to cut latency and database load. The main risks are stale data and invalidation, handled with TTL expiry, eviction policies like LRU, and updating or deleting the cache on writes."
+ },
+ {
+  "id": "sd-006",
+  "role": "Any",
+  "format": "system-design",
+  "question": "SQL or NoSQL: how do you choose a database for a new system?",
+  "keyPoints": [
+   [
+    "relation",
+    "join",
+    "schema",
+    "acid",
+    "transaction"
+   ],
+   [
+    "nosql",
+    "document",
+    "key-value",
+    "flexible"
+   ],
+   [
+    "scal",
+    "horizontal",
+    "shard"
+   ],
+   [
+    "consisten",
+    "cap"
+   ]
+  ],
+  "modelAnswer": "Choose SQL when data is relational and you need joins, a fixed schema and ACID transactions. Choose NoSQL (document or key-value) for flexible schemas and easy horizontal scaling through sharding, accepting weaker consistency as described by the CAP theorem."
+ },
+ {
+  "id": "sd-007",
+  "role": "Any",
+  "format": "system-design",
+  "question": "Design a news feed like Instagram or Twitter.",
+  "keyPoints": [
+   [
+    "fan-out",
+    "fan out",
+    "push",
+    "pull"
+   ],
+   [
+    "follow",
+    "followers"
+   ],
+   [
+    "cache",
+    "precomput"
+   ],
+   [
+    "rank",
+    "sort",
+    "chronolog"
+   ],
+   [
+    "pagina",
+    "cursor",
+    "infinite scroll"
+   ]
+  ],
+  "modelAnswer": "When a user posts, fan out the post id to followers' feeds (push), or build the feed on read (pull) for celebrities with millions of followers. Keep precomputed feeds in a cache, rank or sort posts chronologically, and serve them page by page with a cursor."
+ },
+ {
+  "id": "sd-008",
+  "role": "Any",
+  "format": "system-design",
+  "question": "What is database sharding and why is it used?",
+  "keyPoints": [
+   [
+    "split",
+    "partition",
+    "horizontal"
+   ],
+   [
+    "shard key",
+    "key",
+    "hash",
+    "range"
+   ],
+   [
+    "scal",
+    "large data",
+    "load"
+   ],
+   [
+    "hotspot",
+    "rebalanc",
+    "cross-shard",
+    "join"
+   ]
+  ],
+  "modelAnswer": "Sharding partitions a large table horizontally across several databases using a shard key, by hash or range. It spreads data and load so the system scales, but brings challenges like hotspots, rebalancing data and costly cross-shard joins."
+ },
+ {
+  "id": "sd-009",
+  "role": "Any",
+  "format": "system-design",
+  "question": "How would you design a file storage service like Google Drive?",
+  "keyPoints": [
+   [
+    "chunk",
+    "block",
+    "split file"
+   ],
+   [
+    "object storage",
+    "s3",
+    "blob"
+   ],
+   [
+    "metadata",
+    "database"
+   ],
+   [
+    "sync",
+    "version"
+   ],
+   [
+    "replica",
+    "redundan",
+    "backup"
+   ]
+  ],
+  "modelAnswer": "Split files into chunks and store them in object storage like S3, while a metadata database tracks files, folders, owners and chunk lists. A sync service uploads only changed chunks and keeps versions, and replicating chunks across regions protects against data loss."
+ },
+ {
+  "id": "sd-010",
+  "role": "Any",
+  "format": "system-design",
+  "question": "Explain microservices versus a monolith. When would you pick each?",
+  "keyPoints": [
+   [
+    "monolith",
+    "single",
+    "one codebase"
+   ],
+   [
+    "independent",
+    "deploy",
+    "separate service"
+   ],
+   [
+    "scal",
+    "team"
+   ],
+   [
+    "complex",
+    "network",
+    "latency",
+    "overhead"
+   ]
+  ],
+  "modelAnswer": "A monolith is one codebase deployed as one unit: simple to build and test, good for small teams and early products. Microservices split the system into independently deployable services that scale and are owned by separate teams, at the cost of network latency and operational complexity."
  }
 ]

@@ -117,6 +117,15 @@ void main() {
           (await bank.pick(role: 'Any', technical: false, count: 7)).length,
           7,
         );
+        expect(
+          (await bank.pick(
+            role: 'Any',
+            technical: true,
+            systemDesign: true,
+            count: 7,
+          )).map((q) => q.format).toSet(),
+          {'system-design'},
+        );
         expect(InterviewBank.questionsFor(5), 3);
         expect(InterviewBank.questionsFor(15), 7);
       },

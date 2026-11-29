@@ -410,7 +410,7 @@ void main() {
       await app.logIn('s@x.com');
       await tester.pumpWidget(wrap(app, campus, const SettingsScreen()));
       await tester.pumpAndSettle();
-      expect(find.byType(Switch), findsNothing);
+      expect(find.byType(Switch), findsOneWidget); // the daily reminder
       await tester.tap(find.text('Privacy Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Delete my account'), findsOneWidget);

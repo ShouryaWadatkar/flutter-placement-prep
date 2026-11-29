@@ -9,6 +9,7 @@ import '../state/app_state.dart';
 import '../state/campus_store.dart';
 import 'staff/notices_screen.dart';
 import 'test_setup_screen.dart';
+import '../widgets/unfinished_test_banner.dart';
 import 'coding_practice_setup_screen.dart';
 import 'performance_analytics_screen.dart';
 import 'resume_home_screen.dart';
@@ -256,6 +257,8 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
+
+              const UnfinishedTestBanner(),
 
               // Continue Practicing
               Text(
