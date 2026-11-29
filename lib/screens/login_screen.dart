@@ -6,6 +6,7 @@ import '../core/validators.dart';
 import '../state/app_state.dart';
 import 'package:provider/provider.dart';
 import 'role_selection_screen.dart';
+import 'signup_screen.dart';
 import 'role_home.dart';
 import 'forgot_password_screen.dart';
 
@@ -84,13 +85,36 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  Text(
-                    'PORTAL ACCESS',
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.1,
-                      color: AppColors.textMuted,
+                  // Staff sign-up stays out of the student flow.
+                  GestureDetector(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const RoleSelectionScreen(),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 12,
+                            color: AppColors.textMuted,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'STAFF PORTAL',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.1,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -198,9 +222,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   GestureDetector(
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => const RoleSelectionScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
                     ),
                     child: Text(
                       'Sign Up',

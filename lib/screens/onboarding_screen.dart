@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
 import 'login_screen.dart';
-import 'role_selection_screen.dart';
+import 'signup_screen.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -82,9 +82,7 @@ class OnboardingScreen extends StatelessWidget {
                   context.read<AppState>().completeOnboarding();
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const RoleSelectionScreen(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
                   );
                 },
               ),

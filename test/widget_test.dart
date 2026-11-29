@@ -123,4 +123,30 @@ void main() {
     expect(state.attempts.single.correct, 1);
     expect(state.attempts.single.total, 2);
   });
+
+  testWidgets('students sign up directly; staff roles only via Staff Portal', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final state = await freshState();
+    await tester.pumpWidget(wrap(state, const LoginScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign Up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Account'), findsWidgets);
+    expect(find.text('Access Code'), findsNothing);
+    expect(find.text('Admin'), findsNothing);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('STAFF PORTAL'));
+    await tester.pumpAndSettle();
+    expect(find.text('Staff sign-up'), findsOneWidget);
+    expect(find.text('Placement Officer'), findsOneWidget);
+    expect(find.text('Admin'), findsOneWidget);
+    expect(find.text('Student'), findsNothing);
+  });
 }

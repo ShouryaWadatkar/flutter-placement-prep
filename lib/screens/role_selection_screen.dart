@@ -6,7 +6,8 @@ import '../core/widgets.dart';
 import '../models/campus.dart';
 import 'signup_screen.dart';
 
-/// "Who are you?" step before sign-up.
+/// Staff sign-up: pick Placement Officer or Admin. Students never see this;
+/// it is reached from "STAFF PORTAL" on the log-in screen.
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
 
@@ -15,13 +16,9 @@ class RoleSelectionScreen extends StatefulWidget {
 }
 
 class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
-  UserRole _role = UserRole.student;
+  UserRole _role = UserRole.officer;
 
   static const _info = {
-    UserRole.student: (
-      Icons.school_rounded,
-      'Practice tests, coding quizzes and mock interviews, and track your readiness.',
-    ),
     UserRole.officer: (
       Icons.badge_outlined,
       'Track students, post placement drives and notices, and see batch reports.',
@@ -67,7 +64,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                     const Center(child: AppLogoIcon(size: 52)),
                     const SizedBox(height: 20),
                     Text(
-                      'Who are you?',
+                      'Staff sign-up',
                       style: GoogleFonts.inter(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
@@ -76,19 +73,19 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Choose how you will use Placement Prep.',
+                      'For placement officers and admins. You need the access code from your institution.',
                       style: GoogleFonts.inter(
                         fontSize: 14,
                         color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 24),
-                    for (final role in UserRole.values) ...[
+                    for (final role in [UserRole.officer, UserRole.admin]) ...[
                       _RoleCard(
                         icon: _info[role]!.$1,
                         title: role.label,
                         description: _info[role]!.$2,
-                        needsCode: role != UserRole.student,
+                        needsCode: true,
                         selected: _role == role,
                         onTap: () => setState(() => _role = role),
                       ),
