@@ -34,7 +34,15 @@ class Cloud {
 
   static Cloud? instance;
 
+  /// `flutter run --dart-define=DEMO=true` skips Firebase and shows the demo
+  /// campus (for presentations and report screenshots).
+  static const demoMode = bool.fromEnvironment('DEMO');
+
   static Future<void> init() async {
+    if (demoMode) {
+      instance = null;
+      return;
+    }
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,

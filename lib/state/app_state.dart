@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/cloud.dart';
+import '../data/demo_campus.dart';
 import '../models/campus.dart';
 import '../models/resume.dart';
 import '../models/test_session.dart';
@@ -60,9 +61,12 @@ class AppState extends ChangeNotifier {
 
   void _loadUser(String email) {
     final p = _prefs.getString(_kProfile(email));
-    profile = p == null
-        ? UserProfile(name: _nameFromEmail(email), email: email)
-        : UserProfile.fromJson(jsonDecode(p));
+    // Device-only mode: the demo campus accounts log in with their demo
+    // name, role and branch (e.g. priya.menon@demo.college.edu is faculty).
+    final demo = DemoCampus.accountFor(email);
+    profile = p != null
+        ? UserProfile.fromJson(jsonDecode(p))
+        : demo ?? UserProfile(name: _nameFromEmail(email), email: email);
     final override = _roleOverrides()[email];
     if (override != null) {
       profile = profile!.copyWith(role: UserRole.fromName(override));

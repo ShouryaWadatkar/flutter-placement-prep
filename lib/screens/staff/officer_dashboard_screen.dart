@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/academics.dart';
 import '../../core/theme.dart';
 import '../../models/campus.dart';
 import '../../state/app_state.dart';
@@ -44,7 +45,9 @@ class OfficerDashboardScreen extends StatelessWidget {
 
     return StaffPage(
       title: 'Hi, $name',
-      subtitle: 'Placement Officer · campus overview',
+      subtitle: campus.myBatches.isEmpty
+          ? 'Faculty · campus overview'
+          : 'Faculty · your ${campus.myBatches.length} batches: ${campus.myBatches.map(Academics.shortBatch).join(', ')}',
       showBack: standalone,
       children: [
         StatGrid(

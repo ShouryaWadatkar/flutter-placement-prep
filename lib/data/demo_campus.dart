@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../models/campus.dart';
+import '../models/user_data.dart';
 
 /// Built-in sample data so the Placement Officer and Admin apps have a
 /// realistic campus to show without a server. Generated from a fixed seed,
@@ -91,6 +92,20 @@ class DemoCampus {
     'Operating Systems',
     'Data Structures',
   ];
+
+  /// Profile for a demo campus account, or null for any other email.
+  static UserProfile? accountFor(String email) {
+    final u = users().where((u) => u.email == email).firstOrNull;
+    if (u == null) return null;
+    return UserProfile(
+      name: u.name,
+      email: u.email,
+      college: u.college,
+      branch: u.branch,
+      year: u.year,
+      role: u.role,
+    );
+  }
 
   static List<CampusUser> users() {
     final r = Random(2026);
